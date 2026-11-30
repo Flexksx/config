@@ -6,11 +6,22 @@ export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:+$FZF_DEFAULT_OPTS }--walker=file,hi
 export FZF_CTRL_T_OPTS="${FZF_CTRL_T_OPTS:+$FZF_CTRL_T_OPTS }--walker=file,dir,hidden"
 export FZF_ALT_C_OPTS="${FZF_ALT_C_OPTS:+$FZF_ALT_C_OPTS }--walker=dir,hidden"
 
+if command -v fd >/dev/null; then
+  fzf_fd='fd --hidden --exclude .git --exclude .cache --exclude node_modules --exclude .venv --exclude .direnv --exclude __pycache__ --exclude .pytest_cache --exclude .ruff_cache'
+  export FZF_DEFAULT_COMMAND="$fzf_fd --type file"
+  export FZF_CTRL_T_COMMAND="$fzf_fd --type file --type directory"
+  export FZF_ALT_C_COMMAND="$fzf_fd --type directory"
+  unset fzf_fd
+fi
+
 # Vi keymap.
 bindkey -v
 
 # Completion.
 autoload -Uz compinit && compinit
+if command -v fzf >/dev/null; then
+  eval "$(fzf --zsh)"
+fi
 
 # History.
 HISTSIZE="10000"
