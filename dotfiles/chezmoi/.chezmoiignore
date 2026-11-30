@@ -16,6 +16,9 @@
 /install-yazi-plugins.sh
 /pull-ollama-models.sh
 {{- end }}
+{{- if ne .chezmoi.os "windows" }}
+/AppData/Local/nvim
+{{- end }}
 {{- if eq .chezmoi.os "android" }}
 /.agents
 /.claude
