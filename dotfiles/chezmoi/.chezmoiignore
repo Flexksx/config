@@ -17,7 +17,7 @@
 /pull-ollama-models.sh
 {{- end }}
 {{- if ne .chezmoi.os "windows" }}
-/AppData/Local/nvim
+/AppData
 {{- end }}
 {{- if eq .chezmoi.os "android" }}
 /.agents

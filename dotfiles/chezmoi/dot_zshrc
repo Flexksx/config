@@ -2,6 +2,9 @@ export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 
 export EDITOR=nvim
 export VISUAL=nvim
+export FZF_DEFAULT_OPTS="${FZF_DEFAULT_OPTS:+$FZF_DEFAULT_OPTS }--walker=file,hidden"
+export FZF_CTRL_T_OPTS="${FZF_CTRL_T_OPTS:+$FZF_CTRL_T_OPTS }--walker=file,dir,hidden"
+export FZF_ALT_C_OPTS="${FZF_ALT_C_OPTS:+$FZF_ALT_C_OPTS }--walker=dir,hidden"
 
 # Vi keymap.
 bindkey -v
