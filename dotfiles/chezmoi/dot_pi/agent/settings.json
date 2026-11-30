@@ -20,7 +20,6 @@
     "npm:pi-starline",
     "npm:pi-mermaid",
     "npm:pi-markdown-preview",
-    "npm:pi-langfuse",
     "npm:@aliou/pi-processes"
   ],
   "lastChangelogVersion": "1.5.2",
