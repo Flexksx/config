@@ -27,6 +27,8 @@ in {
         unstable.github-copilot-cli
         inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.opencode
         unstable.pi-coding-agent
+        inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
+        inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-cli
         pkgs.nodejs
         unstable.bun
       ];
