@@ -1,5 +1,6 @@
 /dotfiles/matugen/out/*
 /.direnv/
+/nvim.log
 .aider*
 /dotfiles/quickshell/libs/Theme.qml
 
