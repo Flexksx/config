@@ -64,6 +64,7 @@ for _, bind in ipairs(key_commands) do
 end
 
 local mod_key_commands = {
+	{ "SPACE", "vicinae toggle" },
 	{ "RETURN", terminal },
 	{ "E", fileManager },
 	{ "B", browser },

@@ -46,6 +46,7 @@
       inputs.zen-browser.packages."${pkgs.stdenv.hostPlatform.system}".default
       unstable.awww
       quickshell
+      vicinae
 
       evince
       gnome-frog

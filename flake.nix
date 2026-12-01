@@ -42,7 +42,7 @@
       inputs.hyprland.follows = "hyprland";
     };
     hyprland-plugins = {
-      url = "github:hyprwm/hyprland-plugins";
+      url = "github:hyprwm/hyprland-plugins/v0.57.0";
       inputs.hyprland.follows = "hyprland";
     };
 

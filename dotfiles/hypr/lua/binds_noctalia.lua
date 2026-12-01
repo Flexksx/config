@@ -16,14 +16,6 @@ local function bind_mod_exec(key, cmd)
 end
 
 local noctalia_binds = {
-	{
-		"SPACE",
-		"qs -p "
-			.. os.getenv("HOME")
-			.. "/config/dotfiles/quickshell ipc call launcher toggle || qs -d -p "
-			.. os.getenv("HOME")
-			.. "/config/dotfiles/quickshell",
-	},
 	{ "I", ipc("sessionMenu toggle", "panel-toggle session") },
 	{ "M", ipc("lockScreen lock", "session lock") },
 	{ "grave", ipc("plugin:workspace-overview toggle", nil) },
