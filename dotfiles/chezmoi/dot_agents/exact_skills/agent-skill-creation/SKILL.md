@@ -10,6 +10,8 @@ description: >
 
 ## Providing actionable instructions
 
+Write each instruction so the agent can carry it out:
+
 - Name what the agent must read or change, such as a file, a function or a user's answer.
 - Say what the agent must do with it, such as search for callers, edit a field or run a command.
 - State what to do when a search finds nothing, a command fails or an input is missing.
@@ -47,6 +49,8 @@ Rewrite instructions that fail these checks.
 Do not add a failure case to a step that cannot fail or does not depend on an input.
 
 ## Writing skill descriptions
+
+Write descriptions that tell the agent when to load the skill:
 
 - Describe the knowledge the skill provides.
 - Name the files, extensions, commands, symbols or user requests that should load it.
