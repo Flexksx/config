@@ -15,6 +15,29 @@ description: >
 Rules for decisions that models get wrong when they scaffold code that must hold over time.
 Generic best practice is always mandatory: YAGNI, SOLID and KISS.
 
+## Careful Design
+
+Before implementing a feature, think about the design first.
+
+More often than not, using a proper design pattern or strongly
+adhering to some principles can not only make implementation easier,
+but also alleviate the risk of even implementing a feature in a wrong manner.
+
+However, thinking about a design does not mean that it is correct.
+
+Evaluate the feature you're trying to implement against the concepts described in the
+`references` director of this skill.
+
+Cristian's general preferences are:
+
+- Adhering as much as possible to the principles of `unrepresentable-states.md`.
+- Using DDD for clarity and ease of implementation and flexibility when new features are needed.
+- Avoid over-engineering an implementation as well asa feature scope.
+- Avoid over-simplification that make the code hard to reason about.
+- Avoid hand-rolling stuff instead of using already-built patterns or components.
+
+Keep in mind that most of the code you'll have to write, you'll have to also maintain.
+
 ## Abstractions
 
 An abstraction can take many forms, including a function, type or module.
@@ -51,6 +74,8 @@ Consumers should use that public API instead of reaching into implementation fil
 Inside the boundary, import from defining files to avoid circular dependencies.
 
 ## Naming
+
+Rules about naming stuff
 
 - Things are named by their role in the design.
 - Names should follow the structure idiomatic for the architecture, see the architecture section for guidance
