@@ -14,6 +14,8 @@ description: >
 
 This skill covers frontend development principles and reactivity patterns.
 
+When modeling UI state or component boundaries, read [unrepresentable UI states](references/unrepresentable-states.md).
+
 ## General Coding Standards
 
 Use `index.ts` as an explicit public entry point when a module needs a boundary.

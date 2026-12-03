@@ -29,6 +29,11 @@ Review it with these checks:
 
 Treat findings as prompts for judgment, not automatic verdicts.
 
+### Represent valid states
+
+When modeling states, transitions or inputs with related fields, read [unrepresentable states](references/unrepresentable-states.md).
+Use types and operations to exclude invalid combinations where the domain warrants it.
+
 ### Module boundaries
 
 Treat modules, packages and classes as boundaries that expose abstractions.
