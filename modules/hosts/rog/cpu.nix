@@ -19,9 +19,9 @@
 
     services.power-profiles-daemon.enable = true;
     services.asusd.enable = true;
-    services.scx = {
+    services.scx-loader = {
       enable = true;
-      scheduler = "scx_bpfland";
+      config.default_sched = "scx_bpfland";
     };
 
     # asus-shutdown ignores SIGTERM indefinitely during service restarts (upstream bug in 6.3.7)
