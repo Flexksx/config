@@ -1,53 +1,53 @@
 {{- if ne .chezmoi.os "darwin" }}
-/Library/Application Support/com.InioX.matugen
+Library/Application Support/com.InioX.matugen
 {{- end }}
 {{- if ne .chezmoi.os "darwin" }}
-/.local/bin/matugen-wallpaper.swift
-/Library/LaunchAgents/com.user.matugen-wallpaper.plist
+.local/bin/matugen-wallpaper.swift
+Library/LaunchAgents/com.user.matugen-wallpaper.plist
 {{- end }}
 {{- if ne .chezmoi.os "darwin" }}
-/start-matugen-wallpaper.sh
+start-matugen-wallpaper.sh
 {{- end }}
 {{- if ne .chezmoi.os "linux" }}
-/.config/hypr
+.config/hypr
 {{- end }}
 {{- if eq .chezmoi.os "windows" }}
-/fetch-nerd-font.sh
-/install-yazi-plugins.sh
-/pull-ollama-models.sh
+fetch-nerd-font.sh
+install-yazi-plugins.sh
+pull-ollama-models.sh
 {{- end }}
 {{- if ne .chezmoi.os "windows" }}
-/AppData
+AppData
 {{- end }}
 {{- if eq .chezmoi.os "android" }}
-/.agents
-/.claude
-/.codex
-/.config/atuin
-/.config/bat
-/.config/gh
-/.config/ghostty
-/.config/JetBrains
-/.config/k9s
-/.config/lazygit
-/.config/matugen
-/.config/nvim
-/.config/starship-ssh.toml
-/.config/zed
-/.ideavimrc
-/.local
-/.pi
-/Library
-/pull-ollama-models.sh
+.agents
+.claude
+.codex
+.config/atuin
+.config/bat
+.config/gh
+.config/ghostty
+.config/JetBrains
+.config/k9s
+.config/lazygit
+.config/matugen
+.config/nvim
+.config/starship-ssh.toml
+.config/zed
+.ideavimrc
+.local
+.pi
+Library
+pull-ollama-models.sh
 {{- end }}
 {{- if ne .chezmoi.os "android" }}
-/.ssh
-/fetch-termux-font.sh
-/install-termux-packages.sh
+.ssh
+fetch-termux-font.sh
+install-termux-packages.sh
 {{- end }}
-/.agents/skills/code-quality/.venv/
-/.agents/skills/code-quality/node_modules/
-/.agents/skills/code-quality/.cache/
-/.agents/skills/code-quality/viqui/**/__pycache__/
-/.agents/skills/code-quality/viqui/**/.pytest_cache/
-/.agents/skills/code-quality/viqui/**/.ruff_cache/
+.agents/skills/code-quality/.venv/
+.agents/skills/code-quality/node_modules/
+.agents/skills/code-quality/.cache/
+.agents/skills/code-quality/viqui/**/__pycache__/
+.agents/skills/code-quality/viqui/**/.pytest_cache/
+.agents/skills/code-quality/viqui/**/.ruff_cache/
