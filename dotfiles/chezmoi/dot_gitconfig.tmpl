@@ -9,10 +9,16 @@
     swc = switch -c
     s = status
     br = branch
-    nukepull = "!git clean -df && git reset --hard HEAD"
+    pf = push --force-with-lease
+    unstage = restore --staged
+    discard = restore
+    fixup = "!git log -n 15 --oneline | fzf | cut -d' ' -f1 | xargs -r git commit --fixup"
+    wipe = "!git reset --hard HEAD && git clean -df"
 
 [core]
     pager = delta
+    fsmonitor = true
+    untrackedCache = true
 
 [interactive]
     diffFilter = delta --color-only
@@ -23,9 +29,10 @@
     line-numbers = true
 
 [merge]
-    conflictstyle = diff3
+    conflictstyle = zdiff3
 
 [diff]
+    algorithm = histogram
     colorMoved = default
 
 [push]
@@ -46,10 +53,20 @@
 [rebase]
     autoSquash = true
     autoStash = true
+    updateRefs = true
 
 [rerere]
     enabled = true
     autoupdate = true
+
+[branch]
+    sort = -committerdate
+
+[tag]
+    sort = version:refname
+
+[column]
+    ui = auto
 {{ if ne .chezmoi.os "darwin" }}
 [include]
     path = {{ .chezmoi.homeDir }}/.config/git/nix.gitconfig
