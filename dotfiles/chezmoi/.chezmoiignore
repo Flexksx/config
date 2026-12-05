@@ -48,6 +48,6 @@ install-termux-packages.sh
 .agents/skills/code-quality/.venv/
 .agents/skills/code-quality/node_modules/
 .agents/skills/code-quality/.cache/
-.agents/skills/code-quality/viqui/**/__pycache__/
-.agents/skills/code-quality/viqui/**/.pytest_cache/
-.agents/skills/code-quality/viqui/**/.ruff_cache/
+.agents/skills/code-quality/scripts/code_quality/**/__pycache__/
+.agents/skills/code-quality/scripts/code_quality/**/.pytest_cache/
+.agents/skills/code-quality/scripts/code_quality/**/.ruff_cache/

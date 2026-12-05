@@ -12,7 +12,7 @@ A finding is a JSON object with five fields.
 }
 ```
 
-The schema lives at `viqui/core/finding.schema.json`.
+The schema lives at `scripts/code_quality/core/finding.schema.json`.
 Lines and columns start at one.
 
 ## Scanners

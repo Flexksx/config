@@ -43,10 +43,10 @@ The entrypoint is callable on its own, without the harness.
 
 ```sh
 # Preferred: uv fetches ruff into its cache on first run.
-uv run --project <skill-dir> python <skill-dir>/viqui/cli.py check <paths...>
+uv run --project <skill-dir> python <skill-dir>/scripts/cli.py check <paths...>
 
 # Python 3 only: runs the standard-library rules, reports the rest skipped.
-python3 <skill-dir>/viqui/cli.py check <paths...>
+python3 <skill-dir>/scripts/cli.py check <paths...>
 ```
 
 `list` prints the installed rule ids as JSON.
@@ -55,7 +55,7 @@ python3 <skill-dir>/viqui/cli.py check <paths...>
 
 ## Routing table
 
-The manifests under `viqui/rules/*/rule.json` are the single routing table.
+The manifests under `scripts/code_quality/rules/*/rule.json` are the single routing table.
 Each rule declares its id, file extensions, runtime and entrypoint.
 Do not copy rule ids anywhere else; that second list drifts.
 
@@ -80,9 +80,16 @@ Exit status: 0 means no findings or findings without `--fail-on-findings`.
 A machine with only python3 still covers every rule id.
 See `references/findings-contract.md` for the schema and exit codes.
 
+## Portable tool configurations
+
+Copy the starting configurations from `references/ruff.toml`, `references/ty.toml` and `references/biome.json` into a project when requested.
+Adapt them to the project's Python version, source layout, dependencies and existing conventions.
+Match the Biome schema version to the project's installed Biome version.
+These configurations do not replace the self-check entrypoint.
+
 ## Adding a rule
 
-Create a directory `viqui/rules/<id>` with a `rule.json` manifest.
+Create a directory `scripts/code_quality/rules/<id>` with a `rule.json` manifest.
 Each scanner reads absolute paths from argv and prints a JSON array of
 findings.
-Reuse the helpers in `viqui/shared`.
+Reuse the helpers in `scripts/code_quality/shared`.

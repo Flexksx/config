@@ -12,4 +12,4 @@ dev = ["pytest>=8,<10"]
 package = false
 
 [tool.pytest.ini_options]
-testpaths = ["viqui/tests"]
+testpaths = ["scripts/code_quality/tests"]
