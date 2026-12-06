@@ -35,7 +35,7 @@
       gpu-screen-recorder
 
       google-chrome
-      obsidian
+      unstable.obsidian
       libreoffice-qt
       onlyoffice-desktopeditors
       postman
