@@ -1,0 +1,6 @@
+[metadata]
+name = "pi-skills"
+description = "Skills available to the current Pi session"
+
+[source]
+command = 'printf "%s\n" "$PI_SKILL_NAMES"'

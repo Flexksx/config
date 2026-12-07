@@ -19,7 +19,7 @@
     "npm:@fradser/pi-btw",
     "npm:@twkrash/pi-session-inspector"
   ],
-  "lastChangelogVersion": "1.6.1",
+  "lastChangelogVersion": "1.7.0",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-compact-tools\",\"scope\":\"user\"}": "0.18.0",
     "{\"source\":\"npm:@aliou/pi-processes\",\"scope\":\"user\"}": "0.13.9",

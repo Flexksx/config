@@ -1,11 +1,7 @@
-language js
+engine biome(1.0)
+language js(typescript, jsx)
 
-or {
-  `function $name($args) { $body }`,
-  `async function $name($args) { $body }`,
-  `export default function $name($args) { $body }`
-} as $decl where {
-  $name <: r"\w+",
-  not $decl <: `function* $args2($params) { $anything }`,
-  register_diagnostic(span=$decl, message="Use an arrow function: `const name = ($args) => { ... }`.")
+or { JsFunctionDeclaration(), JsFunctionExportDefaultDeclaration() } as $decl where {
+  not $decl <: r"(?s)^\s*(?:async\s+)?function\s*\*.*",
+  register_diagnostic(span=$decl, message="Use a const arrow function.")
 }

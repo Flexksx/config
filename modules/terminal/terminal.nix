@@ -38,6 +38,7 @@ in {
       statix
       shellcheck
       fzf
+      television
       xh
       chezmoi
       tree
