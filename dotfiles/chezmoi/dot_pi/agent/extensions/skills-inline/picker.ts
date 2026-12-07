@@ -49,15 +49,16 @@ export const pickSkill = (skills: Skill[], ctx: ExtensionContext): Promise<Picke
 				capturesViewportInput: true,
 				render(width: number) {
 					const innerWidth = Math.max(1, width - 2);
-					const border = theme.fg("accent", `+${"-".repeat(innerWidth)}+`);
+					const topBorder = theme.fg("accent", `╭${"─".repeat(innerWidth)}╮`);
+					const bottomBorder = theme.fg("accent", `╰${"─".repeat(innerWidth)}╯`);
 					const rows = [...list.render(innerWidth), ...input.render(innerWidth)];
 					return [
-						border,
+						topBorder,
 						...rows.map(
 							(row) =>
-								`${theme.fg("accent", "|")}${truncateToWidth(row, innerWidth, "", true)}${theme.fg("accent", "|")}`,
+								`${theme.fg("accent", "│")}${truncateToWidth(row, innerWidth, "", true)}${theme.fg("accent", "│")}`,
 						),
-						border,
+						bottomBorder,
 					];
 				},
 				invalidate() {
@@ -66,6 +67,11 @@ export const pickSkill = (skills: Skill[], ctx: ExtensionContext): Promise<Picke
 				handleInput(data: string) {
 					if (keybindings.matches(data, "tui.select.cancel")) {
 						done({ kind: PickerResultKind.CANCELLED });
+					} else if (keybindings.matches(data, "tui.input.tab")) {
+						const selected = list.getSelectedItem();
+						if (selected) {
+							done({ kind: PickerResultKind.SELECTED, name: selected.value });
+						}
 					} else if (selectionKeys.some((key) => keybindings.matches(data, key))) {
 						list.handleInput(data);
 					} else {

@@ -17,7 +17,8 @@
     "npm:pi-ask-user",
     "npm:pi-notify",
     "npm:@fradser/pi-btw",
-    "npm:@twkrash/pi-session-inspector"
+    "npm:@twkrash/pi-session-inspector",
+    "./extensions/skills-inline/index.ts"
   ],
   "lastChangelogVersion": "1.7.0",
   "extensionChangelogVersions": {
