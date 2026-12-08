@@ -74,6 +74,7 @@ local mod_key_commands = {
 	{ "S", screenshot },
 	{ "SHIFT + S", screenshotEdit },
 	{ "W", wallpaperPicker },
+	{ "Y", "vicinae vicinae://launch/clipboard/history" },
 }
 for _, bind in ipairs(mod_key_commands) do
 	bind_mod_exec(bind[1], bind[2])

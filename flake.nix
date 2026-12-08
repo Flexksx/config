@@ -34,7 +34,7 @@
     apple-fonts.url = "github:Lyndeno/apple-fonts.nix";
     yazi.url = "github:sxyazi/yazi";
 
-    hyprland.url = "github:hyprwm/Hyprland/v0.57.0";
+    hyprland.url = "github:hyprwm/Hyprland/v0.57.2";
     hymission = {
       url = "github:gfhdhytghd/hymission";
       inputs.hyprland.follows = "hyprland";
