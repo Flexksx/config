@@ -276,7 +276,7 @@ plugins {
     }
     plugin-manager location="zellij:plugin-manager"
     session-manager location="zellij:session-manager"
-    status-bar location="file:/home/flexksx/.local/share/zellij/plugins/zjstatus.wasm" {
+    status-bar location="https://github.com/dj95/zjstatus/releases/download/v0.25.0/zjstatus.wasm" {
         color_bg     "#181825"
         color_fg     "#CDD6F4"
         color_dim    "#6C7086"
@@ -321,7 +321,7 @@ plugins {
     welcome-screen location="zellij:session-manager" {
         welcome_screen true
     }
-    zjstatus-hints location="file:/home/flexksx/.local/share/zellij/plugins/zjstatus-hints.wasm"
+    zjstatus-hints location="https://github.com/b0o/zjstatus-hints/releases/download/v0.1.4/zjstatus-hints.wasm"
 }
 
 // Plugins to load in the background when a new session starts
