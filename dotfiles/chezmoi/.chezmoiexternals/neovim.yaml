@@ -1,0 +1,4 @@
+'{{ if eq .chezmoi.os "windows" }}AppData/Local/nvim-data{{ else }}.local/share/nvim{{ end }}/lazy/lazy.nvim':
+  type: "git-repo"
+  url: "https://github.com/folke/lazy.nvim.git"
+  refreshPeriod: "168h"
