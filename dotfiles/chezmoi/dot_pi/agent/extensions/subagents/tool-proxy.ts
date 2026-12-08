@@ -19,15 +19,18 @@ export const createToolProxy = (ownTools: ReadonlySet<string>) => {
 	let loadout: ToolLoadout | undefined;
 	let bridge: ExtensionToolContext | undefined;
 
-	function proxy(tool: ToolLoadout["registered"][number]): ToolDefinition {
+	const proxy = (tool: ToolLoadout["registered"][number]): ToolDefinition => {
 		return defineTool({
 			name: tool.name,
 			label: tool.label,
 			description: tool.description,
 			parameters: tool.parameters,
 			async execute(_id, args, signal, onUpdate) {
-				if (!bridge)
-					throw new Error(`${tool.name} is unavailable: the main session changed since this subagent started`);
+				if (!bridge) {
+					throw new Error(
+						`${tool.name} is unavailable: the main session changed since this subagent started`,
+					);
+				}
 				const outcome = await bridge.executeTool(tool.name, args, {
 					signal,
 					onUpdate,
@@ -35,7 +38,7 @@ export const createToolProxy = (ownTools: ReadonlySet<string>) => {
 				return { ...outcome.result, isError: outcome.isError };
 			},
 		});
-	}
+	};
 
 	return {
 		captureLoadout(next: ToolLoadout) {
@@ -58,10 +61,15 @@ export const createToolProxy = (ownTools: ReadonlySet<string>) => {
 					continue;
 				}
 				const tool = loadout?.registered.find((t) => t.name === name);
-				if (!tool || !callable.has(name) || ownTools.has(name) || NEVER_PROXY.has(name)) unknown.push(name);
-				else result.proxied.push(proxy(tool));
+				if (!tool || !callable.has(name) || ownTools.has(name) || NEVER_PROXY.has(name)) {
+					unknown.push(name);
+				} else {
+					result.proxied.push(proxy(tool));
+				}
 			}
-			if (unknown.length > 0) throw new Error(`Tools not available to subagents: ${unknown.join(", ")}`);
+			if (unknown.length > 0) {
+				throw new Error(`Tools not available to subagents: ${unknown.join(", ")}`);
+			}
 			return result;
 		},
 	};

@@ -43,4 +43,7 @@ export const SubagentParams = Type.Object({
 	),
 });
 
-export type SubagentRows = Pick<ToolDefinition<typeof SubagentParams, SubagentDetails>, "renderCall" | "renderResult">;
+export type SubagentRows = Pick<
+	ToolDefinition<typeof SubagentParams, SubagentDetails>,
+	"renderCall" | "renderResult"
+>;

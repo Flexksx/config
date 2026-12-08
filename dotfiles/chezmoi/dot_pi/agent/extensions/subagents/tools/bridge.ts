@@ -4,7 +4,7 @@ import type { SubagentManager } from "../manager.ts";
 import { TOOL_NAMES } from "../protocol.ts";
 import type { Run } from "../run.ts";
 
-export function bridgeTools(run: Run, manager: SubagentManager): ToolDefinition[] {
+export const bridgeTools = (run: Run, manager: SubagentManager): ToolDefinition[] => {
 	return [
 		defineTool({
 			name: TOOL_NAMES.message,
@@ -35,4 +35,4 @@ export function bridgeTools(run: Run, manager: SubagentManager): ToolDefinition[
 			},
 		}),
 	];
-}
+};

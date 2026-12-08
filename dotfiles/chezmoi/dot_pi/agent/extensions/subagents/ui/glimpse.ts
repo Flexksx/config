@@ -20,23 +20,25 @@ const ACTIVITY: Record<Activity, { glyph: string; color: Color; label: string }>
 	tool: { glyph: "⚙", color: "muted", label: "using a tool" },
 };
 
-function tokens(n: number): string {
+const tokens = (n: number): string => {
 	return n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
-}
+};
 
-export function statsLine(run: Run): string {
+export const statsLine = (run: Run): string => {
 	const { tokens: total, cost, model } = run.stats();
-	return [`${tokens(total)} tok`, cost > 0 ? `$${cost.toFixed(3)}` : undefined, model].filter(Boolean).join(" · ");
-}
+	return [`${tokens(total)} tok`, cost > 0 ? `$${cost.toFixed(3)}` : undefined, model]
+		.filter(Boolean)
+		.join(" · ");
+};
 
 const spinnerFrame = (frame: number): string => SPINNER[frame % SPINNER.length] ?? "";
 
-function shownActivity(run: Run): Activity {
+const shownActivity = (run: Run): Activity => {
 	const holding = run.activity === "thinking" && Date.now() - run.lastToolEndedAt < HOLD_TOOL_MS;
 	return (holding ? run.lastToolActivity : undefined) ?? run.activity;
-}
+};
 
-function icon(run: Run, theme: Theme, frame: number): string {
+const icon = (run: Run, theme: Theme, frame: number): string => {
 	switch (run.status) {
 		case "starting":
 			return theme.fg("dim", `${spinnerFrame(frame)} …`);
@@ -53,20 +55,28 @@ function icon(run: Run, theme: Theme, frame: number): string {
 		case "aborted":
 			return theme.fg("dim", "■");
 	}
-}
+};
 
-function activityText(run: Run): string {
-	if (run.status === "waiting") return "waiting for an answer";
-	if (run.status !== "running") return run.error ?? run.status;
+const activityText = (run: Run): string => {
+	if (run.status === "waiting") {
+		return "waiting for an answer";
+	}
+	if (run.status !== "running") {
+		return run.error ?? run.status;
+	}
 	const activity = shownActivity(run);
 	const { label } = ACTIVITY[activity];
-	if (!run.lastTool || activity === "writing") return label;
+	if (!run.lastTool || activity === "writing") {
+		return label;
+	}
 	return activity === "thinking" ? `${label} · last ${run.lastTool}` : `${label} · ${run.lastTool}`;
-}
+};
 
-export function glimpseLines(run: Run, theme: Theme, width: number, frame = 0): string[] {
+export const glimpseLines = (run: Run, theme: Theme, width: number, frame = 0): string[] => {
 	const head = `${icon(run, theme, frame)} ${theme.bold(run.id)} ${theme.fg("dim", `· ${activityText(run)} · ${statsLine(run)}`)}`;
 	const lines = [truncateToWidth(head, width)];
-	if (run.lastText) lines.push(truncateToWidth(theme.fg("dim", `  ⎿ ${run.lastText}`), width));
+	if (run.lastText) {
+		lines.push(truncateToWidth(theme.fg("dim", `  ⎿ ${run.lastText}`), width));
+	}
 	return lines;
-}
+};

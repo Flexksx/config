@@ -8,7 +8,7 @@ description: >
   when the user asks for a self-check, code review or a quality gate.
   Use it even for a one-line change, because these checks fail quietly when skipped.
   Do not use for design decisions or module boundaries; use `software-engineering`
-  instead, or `ponytail` for the smallest complete change.
+  instead.
   Supports Python, TypeScript and Java.
 ---
 

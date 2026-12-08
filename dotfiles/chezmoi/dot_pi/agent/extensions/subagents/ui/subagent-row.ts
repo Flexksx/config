@@ -3,7 +3,7 @@ import type { SubagentRows } from "../protocol.ts";
 import type { Run } from "../run.ts";
 import { glimpseLines, statsLine } from "./glimpse.ts";
 
-export function subagentRows(lookup: (id: string) => Run | undefined): SubagentRows {
+export const subagentRows = (lookup: (id: string) => Run | undefined): SubagentRows => {
 	return {
 		renderCall(args, theme) {
 			const mode = args.background ? " (background)" : "";
@@ -18,7 +18,9 @@ export function subagentRows(lookup: (id: string) => Run | undefined): SubagentR
 			const id = result.details?.id;
 			const run = id === undefined ? undefined : lookup(id);
 			if (isPartial) {
-				if (!run) return new Text(theme.fg("dim", "starting…"), 0, 0);
+				if (!run) {
+					return new Text(theme.fg("dim", "starting…"), 0, 0);
+				}
 				return {
 					render: (width) => glimpseLines(run, theme, width),
 					invalidate() {},
@@ -34,4 +36,4 @@ export function subagentRows(lookup: (id: string) => Run | undefined): SubagentR
 			return new Text([head, body].filter(Boolean).join("\n"), 0, 0);
 		},
 	};
-}
+};

@@ -34,7 +34,9 @@ export class TeleportView implements Component, Focusable {
 		private readonly done: () => void,
 	) {
 		this.input.onSubmit = (value) => {
-			if (value.trim()) actions.submit(value.trim());
+			if (value.trim()) {
+				actions.submit(value.trim());
+			}
 			this.input.setValue("");
 			this.scroll = 0;
 		};
@@ -46,7 +48,9 @@ export class TeleportView implements Component, Focusable {
 		}
 		this.unsubscribe.push(run.onChange(() => tui.requestRender()));
 		this.timer = setInterval(() => {
-			if (!run.active) return;
+			if (!run.active) {
+				return;
+			}
 			this.frame++;
 			tui.requestRender();
 		}, TICK_MS);
@@ -63,14 +67,23 @@ export class TeleportView implements Component, Focusable {
 
 	handleInput(data: string): void {
 		const page = this.bodyHeight();
-		if (matchesKey(data, "escape")) this.done();
-		else if (matchesKey(data, "ctrl+x")) this.actions.abort();
-		else if (matchesKey(data, "ctrl+o")) this.transcript?.toggleExpanded();
-		else if (matchesKey(data, "up")) this.scroll += 1;
-		else if (matchesKey(data, "down")) this.scroll = Math.max(0, this.scroll - 1);
-		else if (matchesKey(data, "pageUp")) this.scroll += page;
-		else if (matchesKey(data, "pageDown")) this.scroll = Math.max(0, this.scroll - page);
-		else this.input.handleInput(data);
+		if (matchesKey(data, "escape")) {
+			this.done();
+		} else if (matchesKey(data, "ctrl+x")) {
+			this.actions.abort();
+		} else if (matchesKey(data, "ctrl+o")) {
+			this.transcript?.toggleExpanded();
+		} else if (matchesKey(data, "up")) {
+			this.scroll += 1;
+		} else if (matchesKey(data, "down")) {
+			this.scroll = Math.max(0, this.scroll - 1);
+		} else if (matchesKey(data, "pageUp")) {
+			this.scroll += page;
+		} else if (matchesKey(data, "pageDown")) {
+			this.scroll = Math.max(0, this.scroll - page);
+		} else {
+			this.input.handleInput(data);
+		}
 		this.tui.requestRender();
 	}
 
@@ -91,10 +104,14 @@ export class TeleportView implements Component, Focusable {
 		this.scroll = Math.min(this.scroll, Math.max(0, transcript.length - height));
 		const end = transcript.length - this.scroll;
 		const body = transcript.slice(Math.max(0, end - height), end);
-		while (body.length < height) body.unshift("");
+		while (body.length < height) {
+			body.unshift("");
+		}
 
 		const title = ` ${this.run.id} · ${this.run.agent.name} `;
-		const lines = [th.fg("border", `╭─${title}${"─".repeat(Math.max(0, width - 3 - visibleWidth(title)))}╮`)];
+		const lines = [
+			th.fg("border", `╭─${title}${"─".repeat(Math.max(0, width - 3 - visibleWidth(title)))}╮`),
+		];
 		lines.push(
 			row(
 				(glimpseLines(this.run, th, inner, this.frame)[0] ?? "") +
@@ -105,8 +122,14 @@ export class TeleportView implements Component, Focusable {
 		const ask = this.run.pendingAsk;
 		lines.push(row(ask ? th.fg("warning", `? ${ask.question.replace(/\s+/g, " ")}`) : ""));
 		const verb = ask ? "answer" : this.run.active ? "steer" : "continue";
-		lines.push(row(`${th.fg("accent", verb)} ${this.input.render(inner - verb.length - 1)[0] ?? ""}`));
-		lines.push(row(th.fg("dim", "Enter send · ↑↓ PgUp PgDn scroll · Ctrl+O expand · Ctrl+X abort · Esc back")));
+		lines.push(
+			row(`${th.fg("accent", verb)} ${this.input.render(inner - verb.length - 1)[0] ?? ""}`),
+		);
+		lines.push(
+			row(
+				th.fg("dim", "Enter send · ↑↓ PgUp PgDn scroll · Ctrl+O expand · Ctrl+X abort · Esc back"),
+			),
+		);
 		lines.push(th.fg("border", `╰${"─".repeat(width - 2)}╯`));
 		return lines;
 	}
@@ -118,6 +141,8 @@ export class TeleportView implements Component, Focusable {
 
 	dispose(): void {
 		clearInterval(this.timer);
-		for (const off of this.unsubscribe) off();
+		for (const off of this.unsubscribe) {
+			off();
+		}
 	}
 }

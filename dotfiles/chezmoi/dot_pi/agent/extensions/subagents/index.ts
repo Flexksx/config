@@ -11,13 +11,17 @@ import { installRendererCapture } from "./ui/renderer-capture.ts";
 import { subagentRows } from "./ui/subagent-row.ts";
 import { createWidget } from "./ui/widget.ts";
 
-export default function (pi: ExtensionAPI) {
+export default (pi: ExtensionAPI) => {
 	const proxy = createToolProxy(new Set([TOOL_NAMES.spawn, TOOL_NAMES.reply]));
-	const manager: SubagentManager = new SubagentManager(pi, proxy, (run) => bridgeTools(run, manager));
+	const manager: SubagentManager = new SubagentManager(pi, proxy, (run) =>
+		bridgeTools(run, manager),
+	);
 	let widgetShown = false;
 
 	const showWidget = (ctx: ExtensionContext) => {
-		if (widgetShown || ctx.mode !== "tui") return;
+		if (widgetShown || ctx.mode !== "tui") {
+			return;
+		}
 		widgetShown = true;
 		ctx.ui.setWidget(
 			"subagents",
@@ -38,11 +42,13 @@ export default function (pi: ExtensionAPI) {
 	registerSubagentsCommand(pi, manager);
 
 	pi.on("session_start", (_event, ctx) => {
-		if (ctx.mode === "tui") installRendererCapture();
+		if (ctx.mode === "tui") {
+			installRendererCapture();
+		}
 	});
 
 	pi.on("session_shutdown", async () => {
 		widgetShown = false;
 		await manager.shutdown();
 	});
-}
+};

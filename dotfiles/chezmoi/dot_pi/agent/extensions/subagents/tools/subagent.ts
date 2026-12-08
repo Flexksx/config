@@ -1,7 +1,12 @@
 import { defineTool, type ExtensionContext } from "@earendil-works/pi-coding-agent";
 import { type AgentDef, loadAgents } from "../agents.ts";
 import type { SubagentManager } from "../manager.ts";
-import { type SubagentDetails, SubagentParams, type SubagentRows, TOOL_NAMES } from "../protocol.ts";
+import {
+	type SubagentDetails,
+	SubagentParams,
+	type SubagentRows,
+	TOOL_NAMES,
+} from "../protocol.ts";
 import { errorText, truncate } from "../text.ts";
 import type { ToolProxy } from "../tool-proxy.ts";
 
@@ -36,9 +41,15 @@ export const subagentTool = ({ manager, proxy, rows, onSpawn }: SubagentToolDeps
 		prepareLoadout: proxy.captureLoadout,
 		async execute(_id, params, signal, onUpdate, ctx) {
 			proxy.captureContext(ctx);
-			if (agentsError) throw new Error(`${agentsError}. Fix the file, then /reload.`);
+			if (agentsError) {
+				throw new Error(`${agentsError}. Fix the file, then /reload.`);
+			}
 			const agent = agents.get(params.agent);
-			if (!agent) throw new Error(`Unknown agent '${params.agent}'. Available: ${[...agents.keys()].join(", ")}`);
+			if (!agent) {
+				throw new Error(
+					`Unknown agent '${params.agent}'. Available: ${[...agents.keys()].join(", ")}`,
+				);
+			}
 
 			onSpawn(ctx);
 			const run = await manager.spawn(ctx, agent, params.task, params.model, signal);
@@ -65,7 +76,9 @@ export const subagentTool = ({ manager, proxy, rows, onSpawn }: SubagentToolDeps
 			const abort = () =>
 				void manager
 					.abort(run)
-					.catch((error) => ctx.ui.notify(`Could not abort ${run.id}: ${errorText(error)}`, "error"));
+					.catch((error) =>
+						ctx.ui.notify(`Could not abort ${run.id}: ${errorText(error)}`, "error"),
+					);
 			signal?.addEventListener("abort", abort, { once: true });
 			const outcome = await manager.foreground(run, params.task);
 			stopUpdates();
@@ -75,7 +88,9 @@ export const subagentTool = ({ manager, proxy, rows, onSpawn }: SubagentToolDeps
 				const text = `${run.id} is waiting for an answer:\n\n${outcome.question}\n\nAnswer with ${TOOL_NAMES.reply}. It then continues in the background and its result arrives as a message.`;
 				return { content: [{ type: "text", text }], details };
 			}
-			if (run.status !== "done") throw new Error(truncate(`${run.id} ${run.status}: ${run.error ?? run.result()}`));
+			if (run.status !== "done") {
+				throw new Error(truncate(`${run.id} ${run.status}: ${run.error ?? run.result()}`));
+			}
 			return {
 				content: [{ type: "text", text: truncate(run.result()) }],
 				details,
@@ -84,11 +99,14 @@ export const subagentTool = ({ manager, proxy, rows, onSpawn }: SubagentToolDeps
 	});
 };
 
-function describeAgents(agents: Map<string, AgentDef>, error: string | undefined): string {
-	const intro = "Run a task in a subagent with its own context and system prompt. Only its final report comes back.";
-	if (error) return `${intro}\n\nUnavailable: ${error}`;
+const describeAgents = (agents: Map<string, AgentDef>, error: string | undefined): string => {
+	const intro =
+		"Run a task in a subagent with its own context and system prompt. Only its final report comes back.";
+	if (error) {
+		return `${intro}\n\nUnavailable: ${error}`;
+	}
 	const list = [...agents.values()]
 		.map((a) => `- ${a.name}: ${a.description} (tools: ${a.tools.join(", ")})`)
 		.join("\n");
 	return `${intro}\n\nAgents:\n${list}`;
-}
+};

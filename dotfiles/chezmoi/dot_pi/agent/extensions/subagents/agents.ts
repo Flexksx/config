@@ -16,27 +16,37 @@ export interface AgentDef {
 	systemPrompt: string;
 }
 
-export function loadAgents(): Map<string, AgentDef> {
+export const loadAgents = (): Map<string, AgentDef> => {
 	const agents = new Map<string, AgentDef>();
 	for (const file of readdirSync(AGENTS_DIR).filter((f) => f.endsWith(".md"))) {
-		const { frontmatter, body } = parseFrontmatter(readFileSync(path.join(AGENTS_DIR, file), "utf8"));
+		const { frontmatter, body } = parseFrontmatter(
+			readFileSync(path.join(AGENTS_DIR, file), "utf8"),
+		);
 		const fail = (problem: string): never => {
 			throw new Error(`Agent file ${file}: ${problem}`);
 		};
 		const { description, tools, model, thinking } = frontmatter;
-		if (typeof description !== "string" || !description.trim()) fail("'description' must be a non-empty string");
+		if (typeof description !== "string" || !description.trim()) {
+			fail("'description' must be a non-empty string");
+		}
 		const toolList =
 			typeof tools === "string"
 				? tools.split(",")
 				: Array.isArray(tools)
 					? tools
 					: fail("'tools' must be a list or a comma-separated string");
-		if (!toolList.every((t): t is string => typeof t === "string")) fail("every entry in 'tools' must be a string");
-		if (model !== undefined && (typeof model !== "string" || !model.includes("/")))
+		if (!toolList.every((t): t is string => typeof t === "string")) {
+			fail("every entry in 'tools' must be a string");
+		}
+		if (model !== undefined && (typeof model !== "string" || !model.includes("/"))) {
 			fail("'model' must be 'provider/model-id'");
-		if (thinking !== undefined && !THINKING_LEVELS.includes(thinking as string))
+		}
+		if (thinking !== undefined && !THINKING_LEVELS.includes(thinking as string)) {
 			fail(`'thinking' must be one of ${THINKING_LEVELS.join(", ")}`);
-		if (!body.trim()) fail("the body (system prompt) is empty");
+		}
+		if (!body.trim()) {
+			fail("the body (system prompt) is empty");
+		}
 		agents.set(path.basename(file, ".md"), {
 			name: path.basename(file, ".md"),
 			description: description as string,
@@ -47,4 +57,4 @@ export function loadAgents(): Map<string, AgentDef> {
 		});
 	}
 	return agents;
-}
+};

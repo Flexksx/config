@@ -4,7 +4,7 @@ import { type BridgeDetails, MESSAGE_TYPES } from "../protocol.ts";
 
 type Color = Parameters<Theme["fg"]>[0];
 
-export function registerMessageRenderers(pi: ExtensionAPI): void {
+export const registerMessageRenderers = (pi: ExtensionAPI): void => {
 	const labels: Record<string, [string, Color]> = {
 		[MESSAGE_TYPES.message]: ["says", "accent"],
 		[MESSAGE_TYPES.ask]: ["asks", "warning"],
@@ -13,7 +13,9 @@ export function registerMessageRenderers(pi: ExtensionAPI): void {
 	};
 	for (const [type, [verb, color]] of Object.entries(labels)) {
 		pi.registerMessageRenderer<BridgeDetails>(type, (message, { expanded, outputPad }, theme) => {
-			if (!message.details) return undefined;
+			if (!message.details) {
+				return undefined;
+			}
 			const { id, agent, text: content } = message.details;
 			const lines = content.split("\n");
 			const shown =
@@ -26,4 +28,4 @@ export function registerMessageRenderers(pi: ExtensionAPI): void {
 			return box;
 		});
 	}
-}
+};

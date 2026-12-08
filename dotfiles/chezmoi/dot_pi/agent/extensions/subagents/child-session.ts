@@ -14,7 +14,7 @@ import type { AgentDef } from "./agents.ts";
 
 let runtimePromise: Promise<ModelRuntime> | undefined;
 
-async function modelRuntime(ctx: ExtensionContext): Promise<ModelRuntime> {
+const modelRuntime = async (ctx: ExtensionContext): Promise<ModelRuntime> => {
 	const agentDir = getAgentDir();
 	runtimePromise ??= ModelRuntime.create({
 		authPath: path.join(agentDir, "auth.json"),
@@ -28,17 +28,23 @@ async function modelRuntime(ctx: ExtensionContext): Promise<ModelRuntime> {
 	for (const id of ctx.modelRegistry.getRegisteredProviderIds()) {
 		const native = ctx.modelRegistry.getRegisteredNativeProvider(id);
 		const config = ctx.modelRegistry.getRegisteredProviderConfig(id);
-		if (native) runtime.registerNativeProvider(native);
-		if (config) runtime.registerProvider(id, config);
+		if (native) {
+			runtime.registerNativeProvider(native);
+		}
+		if (config) {
+			runtime.registerProvider(id, config);
+		}
 	}
 	return runtime;
-}
+};
 
-function splitModelRef(ref: string): [string, string] {
+const splitModelRef = (ref: string): [string, string] => {
 	const slash = ref.indexOf("/");
-	if (slash <= 0) throw new Error(`Model '${ref}' must be 'provider/model-id'`);
+	if (slash <= 0) {
+		throw new Error(`Model '${ref}' must be 'provider/model-id'`);
+	}
 	return [ref.slice(0, slash), ref.slice(slash + 1)];
-}
+};
 
 type CreateOptions = NonNullable<Parameters<typeof createAgentSession>[0]>;
 
@@ -52,21 +58,30 @@ export interface ChildOptions {
 	customTools: ToolDefinition[];
 }
 
-export async function createChildSession(opts: ChildOptions): Promise<AgentSession> {
+export const createChildSession = async (opts: ChildOptions): Promise<AgentSession> => {
 	const { ctx, agent } = opts;
 	const ref = opts.model ?? (ctx.model ? `${ctx.model.provider}/${ctx.model.id}` : undefined);
-	if (!ref) throw new Error("No model: none was given and the main session has none");
+	if (!ref) {
+		throw new Error("No model: none was given and the main session has none");
+	}
 	const [provider, id] = splitModelRef(ref);
 
 	const runtime = await modelRuntime(ctx);
 	if (ctx.modelRegistry.getProviderAuthStatus(provider).source === "runtime") {
 		const key = await ctx.modelRegistry.getApiKeyForProvider(provider);
-		if (key !== undefined) await runtime.setRuntimeApiKey(provider, key);
+		if (key !== undefined) {
+			await runtime.setRuntimeApiKey(provider, key);
+		}
 	}
 	const model = runtime.getModel(provider, id);
-	if (!model) throw new Error(`Model ${ref} is not available`);
-	if (model.api === "pi-virtual")
-		throw new Error(`Model ${ref} is virtual. Pass a physical 'provider/model-id' for ${agent.name}.`);
+	if (!model) {
+		throw new Error(`Model ${ref} is not available`);
+	}
+	if (model.api === "pi-virtual") {
+		throw new Error(
+			`Model ${ref} is virtual. Pass a physical 'provider/model-id' for ${agent.name}.`,
+		);
+	}
 
 	const cwd = ctx.cwd;
 	const agentDir = getAgentDir();
@@ -104,4 +119,4 @@ export async function createChildSession(opts: ChildOptions): Promise<AgentSessi
 	});
 	await session.bindExtensions({ mode: "print" });
 	return session;
-}
+};

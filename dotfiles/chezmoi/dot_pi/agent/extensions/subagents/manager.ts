@@ -1,4 +1,8 @@
-import type { ExtensionAPI, ExtensionContext, ToolDefinition } from "@earendil-works/pi-coding-agent";
+import type {
+	ExtensionAPI,
+	ExtensionContext,
+	ToolDefinition,
+} from "@earendil-works/pi-coding-agent";
 import type { AgentDef } from "./agents.ts";
 import { createChildSession } from "./child-session.ts";
 import { type BridgeDetails, MESSAGE_TYPES, type MessageType, TOOL_NAMES } from "./protocol.ts";
@@ -101,7 +105,9 @@ export class SubagentManager {
 	}
 
 	async ask(run: Run, question: string, signal: AbortSignal | undefined): Promise<string> {
-		if (signal?.aborted) throw new Error("Aborted before asking the parent");
+		if (signal?.aborted) {
+			throw new Error("Aborted before asking the parent");
+		}
 		let resolve!: (answer: string) => void;
 		let reject!: (error: Error) => void;
 		const answer = new Promise<string>((res, rej) => {
@@ -114,8 +120,9 @@ export class SubagentManager {
 		run.pendingAsk = ask;
 		run.status = "waiting";
 		run.changed();
-		if (run.foreground) run.foreground({ kind: "ask", question });
-		else
+		if (run.foreground) {
+			run.foreground({ kind: "ask", question });
+		} else {
 			this.send(
 				run,
 				MESSAGE_TYPES.ask,
@@ -123,26 +130,38 @@ export class SubagentManager {
 				question,
 				{ triggerTurn: true, deliverAs: "steer" },
 			);
+		}
 		try {
 			return await answer;
 		} finally {
 			signal?.removeEventListener("abort", onAbort);
-			if (run.pendingAsk === ask) run.pendingAsk = undefined;
-			if (run.status === "waiting") run.status = "running";
+			if (run.pendingAsk === ask) {
+				run.pendingAsk = undefined;
+			}
+			if (run.status === "waiting") {
+				run.status = "running";
+			}
 			run.changed();
 		}
 	}
 
 	reply(run: Run, ask: PendingAsk, answer: string, by: Interaction["by"]): void {
-		if (run.pendingAsk !== ask)
-			throw new Error(`The question from ${run.id} was answered or withdrawn before the reply was sent`);
+		if (run.pendingAsk !== ask) {
+			throw new Error(
+				`The question from ${run.id} was answered or withdrawn before the reply was sent`,
+			);
+		}
 		run.record({ by, kind: by === "user" ? "answer" : "reply", text: answer });
 		ask.resolve(`${by === "user" ? "The user" : "Your parent agent"} answered: ${answer}`);
 	}
 
 	async input(run: Run, text: string): Promise<void> {
-		if (run.pendingAsk) return this.reply(run, run.pendingAsk, text, "user");
-		if (!run.session) throw new Error(`${run.id} has no session (${run.status}); nothing was sent`);
+		if (run.pendingAsk) {
+			return this.reply(run, run.pendingAsk, text, "user");
+		}
+		if (!run.session) {
+			throw new Error(`${run.id} has no session (${run.status}); nothing was sent`);
+		}
 		const fromUser = `Message from the user. Your parent sees your reply only if you send it with message_parent.\n\n${text}`;
 		if (run.active) {
 			await run.session.steer(fromUser);
@@ -154,7 +173,9 @@ export class SubagentManager {
 	}
 
 	reportInteractions(run: Run): void {
-		if (!run.unreported().some((i) => i.by === "user")) return;
+		if (!run.unreported().some((i) => i.by === "user")) {
+			return;
+		}
 		const brief = this.brief(run);
 		this.send(
 			run,
@@ -177,7 +198,9 @@ export class SubagentManager {
 		this.runs.clear();
 		this.proxy.reset();
 		for (const run of ending) {
-			if (run.active) await run.session?.abort().catch(() => {});
+			if (run.active) {
+				await run.session?.abort().catch(() => {});
+			}
 			run.session?.dispose();
 		}
 	}
@@ -199,19 +222,23 @@ export class SubagentManager {
 		try {
 			await session.prompt(text);
 			const last = session.messages.findLast((m) => m.role === "assistant");
-			if (last?.stopReason === "aborted") run.status = "aborted";
-			else if (last?.stopReason === "error") {
+			if (last?.stopReason === "aborted") {
+				run.status = "aborted";
+			} else if (last?.stopReason === "error") {
 				run.status = "failed";
 				run.error = last.errorMessage ?? "unknown error";
-			} else run.status = "done";
+			} else {
+				run.status = "done";
+			}
 		} catch (error) {
 			run.status = "failed";
 			run.error = errorText(error);
 		}
 		run.endedAt = Date.now();
 		run.changed();
-		if (run.foreground) run.foreground({ kind: "settled" });
-		else if (origin === "parent") {
+		if (run.foreground) {
+			run.foreground({ kind: "settled" });
+		} else if (origin === "parent") {
 			const interactions = run.unreported().length > 0 ? `\n\n${this.brief(run)}` : "";
 			this.send(
 				run,
@@ -229,7 +256,10 @@ export class SubagentManager {
 	private brief(run: Run): string {
 		const lines = run
 			.unreported()
-			.map((i) => `- ${i.by === "user" ? "The user" : "The main agent"} ${DID[i.kind]}: "${clip(i.text)}"`);
+			.map(
+				(i) =>
+					`- ${i.by === "user" ? "The user" : "The main agent"} ${DID[i.kind]}: "${clip(i.text)}"`,
+			);
 		run.markReported();
 		return [
 			`Interactions with ${run.id}:`,
@@ -246,8 +276,16 @@ export class SubagentManager {
 		return `Subagent ${run.id} (${run.agent.name})`;
 	}
 
-	private send(run: Run, type: MessageType, header: string, text: string, options: SendOptions): void {
-		if (this.stale(run)) return;
+	private send(
+		run: Run,
+		type: MessageType,
+		header: string,
+		text: string,
+		options: SendOptions,
+	): void {
+		if (this.stale(run)) {
+			return;
+		}
 		this.host.sendMessage<BridgeDetails>(
 			{
 				customType: type,

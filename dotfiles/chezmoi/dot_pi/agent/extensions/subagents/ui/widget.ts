@@ -7,7 +7,9 @@ export const createWidget = (visibleRuns: () => Run[]) => {
 	return (tui: TUI, theme: Theme): Component & { dispose(): void } => {
 		let frame = 0;
 		const timer = setInterval(() => {
-			if (!visibleRuns().some((r) => r.active)) return;
+			if (!visibleRuns().some((r) => r.active)) {
+				return;
+			}
 			frame++;
 			tui.requestRender();
 		}, TICK_MS);

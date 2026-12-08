@@ -20,12 +20,16 @@ export class Transcript {
 		private readonly session: AgentSession,
 		private readonly cwd: string,
 	) {
-		for (const message of session.messages) this.add(message);
+		for (const message of session.messages) {
+			this.add(message);
+		}
 	}
 
 	toggleExpanded(): void {
 		this.expanded = !this.expanded;
-		for (const tool of this.tools.values()) tool.setExpanded(this.expanded);
+		for (const tool of this.tools.values()) {
+			tool.setExpanded(this.expanded);
+		}
 	}
 
 	private add(message: AgentSession["messages"][number]): void {
@@ -44,9 +48,13 @@ export class Transcript {
 		}
 	}
 
-	private addToolCalls(message: Extract<AgentSession["messages"][number], { role: "assistant" }>): void {
+	private addToolCalls(
+		message: Extract<AgentSession["messages"][number], { role: "assistant" }>,
+	): void {
 		for (const block of message.content) {
-			if (block.type !== "toolCall" || this.tools.has(block.id)) continue;
+			if (block.type !== "toolCall" || this.tools.has(block.id)) {
+				continue;
+			}
 			const row = new ToolExecutionComponent(
 				block.name,
 				block.id,
@@ -72,8 +80,13 @@ export class Transcript {
 			this.streaming.updateContent(event.message, true);
 		} else if (event.type === "message_end") {
 			if (event.message.role === "assistant") {
-				if (this.streaming) this.streaming.updateContent(event.message, false);
-				else this.container.addChild(new AssistantMessageComponent(event.message, true, this.markdown));
+				if (this.streaming) {
+					this.streaming.updateContent(event.message, false);
+				} else {
+					this.container.addChild(
+						new AssistantMessageComponent(event.message, true, this.markdown),
+					);
+				}
 				this.streaming = undefined;
 				this.addToolCalls(event.message);
 			} else if (event.message.role === "user") {
@@ -82,7 +95,9 @@ export class Transcript {
 		} else if (event.type === "tool_execution_start") {
 			this.tools.get(event.toolCallId)?.markExecutionStarted();
 		} else if (event.type === "tool_execution_update") {
-			this.tools.get(event.toolCallId)?.updateResult({ ...event.partialResult, isError: false }, true);
+			this.tools
+				.get(event.toolCallId)
+				?.updateResult({ ...event.partialResult, isError: false }, true);
 		} else if (event.type === "tool_execution_end") {
 			this.tools.get(event.toolCallId)?.updateResult({
 				...event.result,
@@ -93,9 +108,9 @@ export class Transcript {
 	}
 }
 
-function textOf(content: readonly { type: string; text?: string }[]): string {
+const textOf = (content: readonly { type: string; text?: string }[]): string => {
 	return content
 		.filter((b) => b.type === "text")
 		.map((b) => b.text ?? "")
 		.join("\n");
-}
+};

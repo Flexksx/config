@@ -4,7 +4,16 @@ import { TOOL_NAMES } from "./protocol.ts";
 
 export type RunStatus = "starting" | "running" | "waiting" | "done" | "failed" | "aborted";
 
-export type Activity = "thinking" | "writing" | "read" | "edit" | "bash" | "search" | "web" | "bridge" | "tool";
+export type Activity =
+	| "thinking"
+	| "writing"
+	| "read"
+	| "edit"
+	| "bash"
+	| "search"
+	| "web"
+	| "bridge"
+	| "tool";
 
 export interface PendingAsk {
 	question: string;
@@ -54,7 +63,9 @@ export class Run {
 	}
 
 	changed(): void {
-		for (const listener of this.listeners) listener();
+		for (const listener of this.listeners) {
+			listener();
+		}
 	}
 
 	attach(session: AgentSession): void {
@@ -63,7 +74,9 @@ export class Run {
 			const update = event.type === "message_update" ? event.assistantMessageEvent : undefined;
 			if (update?.type === "toolcall_start") {
 				const block = update.partial.content[update.contentIndex];
-				if (block?.type !== "toolCall" || !block.name) return;
+				if (block?.type !== "toolCall" || !block.name) {
+					return;
+				}
 				this.activity = activityOf(block.name);
 				this.lastTool = `${block.name}: \u2026`;
 			} else if (event.type === "tool_execution_start") {
@@ -77,17 +90,27 @@ export class Run {
 				this.activity = "thinking";
 			} else if (event.type === "message_start") {
 				this.streamedText = "";
-			} else if (event.type === "message_update" && event.assistantMessageEvent.type === "thinking_delta") {
-				if (this.activity === "thinking") return;
+			} else if (
+				event.type === "message_update" &&
+				event.assistantMessageEvent.type === "thinking_delta"
+			) {
+				if (this.activity === "thinking") {
+					return;
+				}
 				this.activity = "thinking";
-			} else if (event.type === "message_update" && event.assistantMessageEvent.type === "text_delta") {
+			} else if (
+				event.type === "message_update" &&
+				event.assistantMessageEvent.type === "text_delta"
+			) {
 				this.activity = "writing";
 				this.streamedText += event.assistantMessageEvent.delta;
 				const line = this.streamedText
 					.split("\n")
 					.map((l) => l.trim())
 					.findLast((l) => /\w/.test(l) && !l.startsWith("```"));
-				if (line) this.lastText = line;
+				if (line) {
+					this.lastText = line;
+				}
 			} else {
 				return;
 			}
@@ -121,23 +144,37 @@ export class Run {
 	}
 }
 
-function activityOf(toolName: string): Activity {
+const activityOf = (toolName: string): Activity => {
 	const name = toolName.toLowerCase();
-	if (name === "read" || name === "ls") return "read";
-	if (name === "edit" || name === "write") return "edit";
-	if (name === "bash") return "bash";
-	if (name === TOOL_NAMES.message || name === TOOL_NAMES.ask) return "bridge";
-	if (name.includes("grep") || name.includes("find")) return "search";
-	if (name.includes("web") || name.includes("fetch")) return "web";
+	if (name === "read" || name === "ls") {
+		return "read";
+	}
+	if (name === "edit" || name === "write") {
+		return "edit";
+	}
+	if (name === "bash") {
+		return "bash";
+	}
+	if (name === TOOL_NAMES.message || name === TOOL_NAMES.ask) {
+		return "bridge";
+	}
+	if (name.includes("grep") || name.includes("find")) {
+		return "search";
+	}
+	if (name.includes("web") || name.includes("fetch")) {
+		return "web";
+	}
 	return "tool";
-}
+};
 
-function summarizeArgs(args: unknown): string {
-	if (!args || typeof args !== "object") return "";
+const summarizeArgs = (args: unknown): string => {
+	if (!args || typeof args !== "object") {
+		return "";
+	}
 	const record = args as Record<string, unknown>;
 	const parts = ["command", "pattern", "query", "path", "url"]
 		.map((key) => record[key])
 		.filter((v): v is string => typeof v === "string" && v.trim() !== "");
 	const text = parts.length > 0 ? parts.join(" ") : JSON.stringify(args);
 	return text.replace(/\s+/g, " ").slice(0, 80);
-}
+};

@@ -9,7 +9,8 @@ type Skill = { name: string; description: string };
 
 const frontmatter = (raw: string): string => raw.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? "";
 
-const isBlockScalar = (value: string): boolean => value.startsWith(">") || value.startsWith("|") || value === "";
+const isBlockScalar = (value: string): boolean =>
+	value.startsWith(">") || value.startsWith("|") || value === "";
 
 const descriptionOf = (raw: string): string => {
 	const lines = frontmatter(raw).split("\n");
@@ -26,7 +27,11 @@ const descriptionOf = (raw: string): string => {
 			}
 			inline.push(line.trim());
 		}
-		return inline.join(" ").replace(/\s+/g, " ").trim().replace(/^["']|["']$/g, "");
+		return inline
+			.join(" ")
+			.replace(/\s+/g, " ")
+			.trim()
+			.replace(/^["']|["']$/g, "");
 	}
 	const body: string[] = [];
 	for (const line of lines.slice(start + 1)) {
@@ -60,8 +65,11 @@ const BOUNDARY = /\b(?:Do not use|Not for)\b/i;
 
 const claimedPart = (description: string): string => description.split(BOUNDARY)[0] ?? description;
 
-const signalsOf = (description: string): string[] =>
-	[...new Set([...claimedPart(description).matchAll(/`([^`]+)`/g)].map((match) => match[1].toLowerCase()))];
+const signalsOf = (description: string): string[] => [
+	...new Set(
+		[...claimedPart(description).matchAll(/`([^`]+)`/g)].map((match) => match[1].toLowerCase()),
+	),
+];
 
 const check = (skill: Skill, claims: Map<string, string[]>): string[] => {
 	const problems: string[] = [];

@@ -1,6 +1,11 @@
 import { execFileSync } from "node:child_process";
 import { homedir, userInfo } from "node:os";
-import type { ExtensionAPI, ExtensionContext, Theme, ThemeColor } from "@earendil-works/pi-coding-agent";
+import type {
+	ExtensionAPI,
+	ExtensionContext,
+	Theme,
+	ThemeColor,
+} from "@earendil-works/pi-coding-agent";
 import { VERSION } from "@earendil-works/pi-coding-agent";
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 
@@ -88,24 +93,34 @@ const capitalise = (word: string): string => word.charAt(0).toUpperCase() + word
 
 const resolveName = (): string => {
 	const configured = process.env.PI_HEADER_NAME?.trim();
-	if (configured) return configured;
+	if (configured) {
+		return configured;
+	}
 	const fromGit = gitName().split(/\s+/)[0];
-	if (fromGit) return capitalise(fromGit);
+	if (fromGit) {
+		return capitalise(fromGit);
+	}
 	return capitalise(userInfo().username);
 };
 
 const NAME = resolveName();
 
 const timeOfDay = (hour: number): string => {
-	if (hour < NOON_HOUR) return "morning";
-	if (hour < EVENING_HOUR) return "afternoon";
+	if (hour < NOON_HOUR) {
+		return "morning";
+	}
+	if (hour < EVENING_HOUR) {
+		return "afternoon";
+	}
 	return "evening";
 };
 
 const sessionCost = (current: ExtensionContext): number => {
 	let cost = 0;
 	for (const entry of current.sessionManager.getBranch()) {
-		if (entry.type !== "message" || entry.message.role !== "assistant") continue;
+		if (entry.type !== "message" || entry.message.role !== "assistant") {
+			continue;
+		}
 		const used = (entry.message as { usage?: { cost?: { total?: number } } }).usage;
 		cost += used?.cost?.total ?? 0;
 	}
@@ -133,10 +148,16 @@ const snapshotOf = (current: ExtensionContext): Snapshot => {
 };
 
 const formatTokenCount = (count: number | null): string => {
-	if (count === null) return UNKNOWN_TOKENS;
-	if (count < TOKENS_PER_KILO) return `${count}`;
+	if (count === null) {
+		return UNKNOWN_TOKENS;
+	}
+	if (count < TOKENS_PER_KILO) {
+		return `${count}`;
+	}
 	const kilo = count / TOKENS_PER_KILO;
-	if (kilo >= COMPACT_TOKENS_AT) return `${Math.round(kilo)}k`;
+	if (kilo >= COMPACT_TOKENS_AT) {
+		return `${Math.round(kilo)}k`;
+	}
 	return `${kilo.toFixed(1).replace(/\.0$/, "")}k`;
 };
 
@@ -146,16 +167,24 @@ const renderTokens = (snapshot: Snapshot): string => {
 };
 
 const gaugeLevel = (percent: number): ThemeColor => {
-	if (percent >= ERROR_PERCENT) return "error";
-	if (percent >= WARNING_PERCENT) return "warning";
+	if (percent >= ERROR_PERCENT) {
+		return "error";
+	}
+	if (percent >= WARNING_PERCENT) {
+		return "warning";
+	}
 	return "success";
 };
 
 const renderGauge = (theme: Theme, percent: number | null): string => {
-	if (percent === null) return `${theme.fg("dim", EMPTY_CELL.repeat(GAUGE_CELLS))} ${theme.fg("dim", "--")}`;
+	if (percent === null) {
+		return `${theme.fg("dim", EMPTY_CELL.repeat(GAUGE_CELLS))} ${theme.fg("dim", "--")}`;
+	}
 	const level = gaugeLevel(percent);
 	const filled = Math.min(GAUGE_CELLS, Math.round((percent / FULL_PERCENT) * GAUGE_CELLS));
-	const bar = theme.fg(level, FILLED_CELL.repeat(filled)) + theme.fg("dim", EMPTY_CELL.repeat(GAUGE_CELLS - filled));
+	const bar =
+		theme.fg(level, FILLED_CELL.repeat(filled)) +
+		theme.fg("dim", EMPTY_CELL.repeat(GAUGE_CELLS - filled));
 	return `${bar} ${theme.fg(level, `${Math.round(percent)}%`)}`;
 };
 
@@ -172,7 +201,9 @@ const padCell = (text: string, width: number): string => {
 };
 
 const joinRow = (left: string, right: string, width: number): string => {
-	if (visibleWidth(left) + visibleWidth(right) + CELL_PADDING > width) return truncateToWidth(left, width);
+	if (visibleWidth(left) + visibleWidth(right) + CELL_PADDING > width) {
+		return truncateToWidth(left, width);
+	}
 	const gap = Math.max(CELL_PADDING, width - visibleWidth(left) - visibleWidth(right));
 	return `${left}${" ".repeat(gap)}${right}`;
 };
@@ -193,7 +224,10 @@ const usageColumn = (theme: Theme, snapshot: Snapshot): string[] => [
 	theme.fg("dim", `$${snapshot.cost.toFixed(COST_DECIMALS)}`),
 	"",
 	theme.fg("dim", "Tips"),
-	...TIPS.map(([command, text]) => `${theme.fg("accent", command.padEnd(COMMAND_WIDTH, " "))}${theme.fg("dim", text)}`),
+	...TIPS.map(
+		([command, text]) =>
+			`${theme.fg("accent", command.padEnd(COMMAND_WIDTH, " "))}${theme.fg("dim", text)}`,
+	),
 ];
 
 const frameRow = (theme: Theme, cells: string[], widths: number[]): string => {
@@ -203,7 +237,12 @@ const frameRow = (theme: Theme, cells: string[], widths: number[]): string => {
 	return `${theme.fg("border", BOX_VERTICAL)}${body}${theme.fg("border", BOX_VERTICAL)}`;
 };
 
-const boxTop = (theme: Theme, title: string, leftWidth: number, rightWidth: number | undefined): string => {
+const boxTop = (
+	theme: Theme,
+	title: string,
+	leftWidth: number,
+	rightWidth: number | undefined,
+): string => {
 	const fill = BOX_HORIZONTAL.repeat(Math.max(0, leftWidth - title.length - DIVIDER_WIDTH));
 	if (rightWidth === undefined) {
 		return theme.fg("border", `${BOX_TOP_LEFT}${BOX_HORIZONTAL}${title}${fill}${BOX_TOP_RIGHT}`);
@@ -216,7 +255,10 @@ const boxTop = (theme: Theme, title: string, leftWidth: number, rightWidth: numb
 
 const boxBottom = (theme: Theme, leftWidth: number, rightWidth: number | undefined): string => {
 	if (rightWidth === undefined) {
-		return theme.fg("border", `${BOX_BOTTOM_LEFT}${BOX_HORIZONTAL.repeat(leftWidth)}${BOX_BOTTOM_RIGHT}`);
+		return theme.fg(
+			"border",
+			`${BOX_BOTTOM_LEFT}${BOX_HORIZONTAL.repeat(leftWidth)}${BOX_BOTTOM_RIGHT}`,
+		);
 	}
 	return theme.fg(
 		"border",
@@ -224,7 +266,12 @@ const boxBottom = (theme: Theme, leftWidth: number, rightWidth: number | undefin
 	);
 };
 
-const renderHeaderBox = (theme: Theme, snapshot: Snapshot, width: number, version: string): string[] => {
+const renderHeaderBox = (
+	theme: Theme,
+	snapshot: Snapshot,
+	width: number,
+	version: string,
+): string[] => {
 	const title = ` π ${version} `;
 	const inner = Math.max(1, width - DIVIDER_WIDTH * 2);
 	const identity = identityColumn(theme, snapshot);
@@ -233,9 +280,17 @@ const renderHeaderBox = (theme: Theme, snapshot: Snapshot, width: number, versio
 	if (width < STACK_WIDTH) {
 		const cells = [...identity, "", ...usage];
 		const body = cells.map((cell) => frameRow(theme, [cell], [inner]));
-		return [...spacer, boxTop(theme, title, inner, undefined), ...body, boxBottom(theme, inner, undefined)];
+		return [
+			...spacer,
+			boxTop(theme, title, inner, undefined),
+			...body,
+			boxBottom(theme, inner, undefined),
+		];
 	}
-	const leftWidth = Math.min(LEFT_MAX, Math.max(LEFT_MIN, Math.floor((inner - DIVIDER_WIDTH) * LEFT_SHARE)));
+	const leftWidth = Math.min(
+		LEFT_MAX,
+		Math.max(LEFT_MIN, Math.floor((inner - DIVIDER_WIDTH) * LEFT_SHARE)),
+	);
 	const rightWidth = Math.max(1, inner - leftWidth - DIVIDER_WIDTH);
 	const rowCount = Math.max(identity.length, usage.length);
 	const rows = Array.from({ length: rowCount }, (_, index) => [
@@ -243,7 +298,12 @@ const renderHeaderBox = (theme: Theme, snapshot: Snapshot, width: number, versio
 		padCell(usage[index] ?? "", rightWidth - CELL_PADDING * 2),
 	]);
 	const body = rows.map((cells) => frameRow(theme, cells, [leftWidth, rightWidth]));
-	return [...spacer, boxTop(theme, title, leftWidth, rightWidth), ...body, boxBottom(theme, leftWidth, rightWidth)];
+	return [
+		...spacer,
+		boxTop(theme, title, leftWidth, rightWidth),
+		...body,
+		boxBottom(theme, leftWidth, rightWidth),
+	];
 };
 
 const renderStrip = ({ theme, snapshot, busy, frame, width }: StripInput): string[] => {
@@ -285,25 +345,35 @@ const headerExtension = (pi: ExtensionAPI) => {
 	let closeStrip: (() => void) | undefined;
 
 	const refresh = (next?: ExtensionContext) => {
-		if (next) context = next;
-		if (!context) return;
+		if (next) {
+			context = next;
+		}
+		if (!context) {
+			return;
+		}
 		snapshot = snapshotOf(context);
 		requestRedraw?.();
 	};
 
 	const stopTimer = () => {
-		if (!timer) return;
+		if (!timer) {
+			return;
+		}
 		clearInterval(timer);
 		timer = undefined;
 	};
 
 	const animate = () => {
 		requestRedraw?.();
-		if (timer) return;
+		if (timer) {
+			return;
+		}
 		timer = setInterval(() => {
 			frame++;
 			requestRedraw?.();
-			if (!busy) stopTimer();
+			if (!busy) {
+				stopTimer();
+			}
 		}, FRAME_INTERVAL_MS);
 	};
 
@@ -352,7 +422,9 @@ const headerExtension = (pi: ExtensionAPI) => {
 	};
 
 	pi.on("session_start", async (_event, next) => {
-		if (next.mode !== "tui") return;
+		if (next.mode !== "tui") {
+			return;
+		}
 		context = next;
 		frame = 0;
 		refresh(next);
