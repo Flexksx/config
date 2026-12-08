@@ -1,5 +1,10 @@
 {...}: {
-  flake.modules.nixos-rog.cpu = {pkgs, ...}: let
+  flake.modules.nixos-rog.cpu = {
+    inputs,
+    pkgs,
+    ...
+  }: let
+    asusctl = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.asusctl;
     powerProfilesMonitorScript = pkgs.writeShellApplication {
       name = "power-profile-monitor";
       runtimeInputs = with pkgs; [
@@ -18,14 +23,14 @@
     boot.kernelParams = ["amd_pstate=active"];
 
     services.power-profiles-daemon.enable = true;
-    services.asusd.enable = true;
+    services.asusd = {
+      enable = true;
+      package = asusctl;
+    };
     services.scx-loader = {
       enable = true;
       config.default_sched = "scx_bpfland";
     };
-
-    # asus-shutdown ignores SIGTERM indefinitely during service restarts (upstream bug in 6.3.7)
-    systemd.services.asus-shutdown.serviceConfig.SendSIGKILL = "yes";
 
     systemd.user.services.power-profile-monitor = {
       description = "Listen for power-profiles-daemon changes and update asusctl fan curves";
@@ -46,7 +51,7 @@
       requires = ["swaync.service"];
       serviceConfig = {
         ExecStartPre = "${rogControlCenterStartup}/bin/rog-control-center-startup";
-        ExecStart = "${pkgs.asusctl}/bin/rog-control-center";
+        ExecStart = "${asusctl}/bin/rog-control-center";
       };
     };
   };
