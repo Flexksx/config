@@ -10,10 +10,6 @@
   type: "git-repo"
   url: "https://github.com/folke/lazy.nvim.git"
   refreshPeriod: "168h"
-.agents/skills/ponytail/SKILL.md:
-  type: "file"
-  url: "https://raw.githubusercontent.com/DietrichGebert/ponytail/main/skills/ponytail/SKILL.md"
-  refreshPeriod: "168h"
 .agents/skills/ast-grep:
   type: "archive"
   url: "https://codeload.github.com/ast-grep/agent-skill/tar.gz/refs/heads/main"
