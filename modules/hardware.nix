@@ -1,13 +1,11 @@
 {...}: {
   flake.modules.nixos.hardware = {
-    inputs,
     pkgs,
     lib,
     config,
     ...
   }: let
     plymouthThemeName = "hexagon_dots";
-    pkgsUnstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
   in {
     boot = {
       loader = {
@@ -23,15 +21,7 @@
           })
         ];
       };
-      kernelPackages = pkgs.linuxPackages_latest.extend (
-        _: prev: {
-          # Stable nixpkgs ships nvidia 595.71.05, whose open module calls strncpy
-          # in kernel-open/nvidia/os-interface.c. Linux 7.3 removed strncpy, so the
-          # stable driver does not compile against linuxPackages_latest. Take the
-          # driver from unstable instead.
-          inherit (pkgsUnstable.linuxPackagesFor prev.kernel) nvidiaPackages;
-        }
-      );
+      kernelPackages = pkgs.linuxPackages_latest;
       extraModulePackages = with config.boot.kernelPackages; [ddcci-driver];
       kernelModules = ["ddcci-backlight"];
       initrd.availableKernelModules = [
