@@ -8,7 +8,7 @@
     "light": "Gruvbox Material Light Mix",
     "dark": "Gruvbox Material Dark Mix"
   },
-  "assistant": {
+  "agent": {
     "enabled": true
   },
   "lsp": {
