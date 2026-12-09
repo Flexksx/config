@@ -76,6 +76,7 @@
     "jinja2": true,
     "gruvbox-material-mix": true,
     "java": true,
-    "biome": true
+    "biome": true,
+    "just":true
   }
 }
