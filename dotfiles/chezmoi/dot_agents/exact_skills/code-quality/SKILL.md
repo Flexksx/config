@@ -1,84 +1,30 @@
 ---
 name: code-quality
 description: >
-  Deterministic self-checks for code that need not exist: thin wrappers, stateless
-  classes, boolean parameters, comments, empty exception handlers, deep nesting,
-  nested ternaries, long boolean chains and complex conditions.
-  Use on any coding task to run the check entrypoint on the files you changed, and
-  when the user asks for a self-check, code review or a quality gate.
-  Use it even for a one-line change, because these checks fail quietly when skipped.
-  Do not use for design decisions or module boundaries; use `software-engineering`
-  instead.
+  Code quality rules for unnecessary abstractions, control flow, comments and error handling, with deterministic self-checks.
+  Use on any coding task, or when asked for a self-check, code review or quality gate.
+  Use it even for a one-line change, because skipped checks can miss problems.
+  Do not use for design decisions or module boundaries; use the software-engineering skill instead.
   Supports Python, TypeScript and Java.
 ---
 
 # Code quality
 
-These checks catch code that does not need to exist.
-Code that does not need to exist is the expensive kind to maintain.
-Every future reader must first decide whether it is safe to delete.
+## Rules
 
-The central failure mode is the thin abstraction: a wrapper, class or
-parameter that forwards work it adds nothing to.
-Thin abstractions start cheap and evolve hard, because each one becomes a
-decision point later code must route through.
-See `references/thin-abstractions.md`.
+Remove unnecessary code that future readers must evaluate and maintain.
+Apply these rules during implementation and review:
 
-The checks cover nine rules: boolean parameters, comments, complex if
-conditions, deep nesting, empty exception handlers, long boolean chains,
-nested ternaries, stateless classes and thin wrappers.
+- Remove wrappers that only forward work without adding a meaningful boundary.
+- Prefer functions or modules over classes that hold no state, unless the class serves a necessary interface.
+- Avoid boolean parameters that select behavior; prefer separate operations when practical.
+- Make code clear through names and structure instead of comments.
+- Handle errors explicitly; do not silently ignore exceptions.
+- Simplify complex conditions and long boolean chains.
+- Reduce deep nesting and replace nested ternaries with clear control flow.
 
-Findings are review prompts, not automatic fixes.
-Each finding names a rule, file, line, column and one message.
-
-## When to run
-
-Run the check entrypoint on the files you changed before you finish any
-coding task.
-The global instructions require it.
-
-## Entrypoint
-
-The entrypoint is callable on its own, without the harness.
-
-```sh
-# Preferred: uv fetches ruff into its cache on first run.
-uv run --project <skill-dir> python <skill-dir>/scripts/cli.py check <paths...>
-
-# Python 3 only: runs the standard-library rules, reports the rest skipped.
-python3 <skill-dir>/scripts/cli.py check <paths...>
-```
-
-`list` prints the installed rule ids as JSON.
-`--rule <id>` runs one rule.
-`--fail-on-findings` returns exit status 1 when findings exist, for CI.
-
-## Routing table
-
-The manifests under `scripts/code_quality/rules/*/rule.json` are the single routing table.
-Each rule declares its id, file extensions, runtime and entrypoint.
-Do not copy rule ids anywhere else; that second list drifts.
-
-The dispatcher reads the manifests and routes each file to the matching
-scanner.
-A scanner whose runtime is missing is reported as skipped on stderr, never
-passed silently.
-
-Exit status: 0 means no findings or findings without `--fail-on-findings`.
-1 means findings with `--fail-on-findings`.
-2 means invalid input or a scanner failure.
-
-## Runtimes
-
-| Runtime | Covers | First run |
-| --- | --- | --- |
-| python3 | five rules on `.py`, no dependencies | none |
-| ruff | the four remaining `.py` rules | `uv run` fetches it |
-| bun | `.ts`, `.js`, `.tsx`, `.jsx` and runs the `.java` scanners | `bun install` fetches packages |
-| java + checkstyle jar | `.java` checks | the jar is fetched on first scan |
-
-A machine with only python3 still covers every rule id.
-See `references/findings-contract.md` for the schema and exit codes.
+See `references/thin-abstractions.md` for the cost of unnecessary indirection.
+Use judgment: these rules identify review candidates, not automatic fixes.
 
 ## Portable tool configurations
 
@@ -87,9 +33,24 @@ Adapt them to the project's Python version, source layout, dependencies and exis
 Match the Biome schema version to the project's installed Biome version.
 These configurations do not replace the self-check entrypoint.
 
-## Adding a rule
+## Self-check CLI
 
-Create a directory `scripts/code_quality/rules/<id>` with a `rule.json` manifest.
-Each scanner reads absolute paths from argv and prints a JSON array of
-findings.
-Reuse the helpers in `scripts/code_quality/shared`.
+Run the check on changed files before finishing a coding task.
+Review every finding and fix valid issues.
+
+```sh
+# Preferred: includes the Python checks that require ruff.
+uv run --project <skill-dir> python <skill-dir>/scripts/cli.py check <paths...>
+
+# Fallback: reports checks with missing runtimes as skipped.
+python3 <skill-dir>/scripts/cli.py check <paths...>
+
+# Incorrect: check requires at least one path.
+# python3 <skill-dir>/scripts/cli.py check
+```
+
+Bun and Java dependencies are required for their respective scanners.
+Use `list` to see rule IDs and `--rule <id>` to select one.
+Use `--fail-on-findings` to fail CI when findings exist.
+See `references/findings-contract.md` for finding fields and exit codes.
+Rule manifests in `scripts/code_quality/rules/*/rule.json` define scanner routing.

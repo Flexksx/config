@@ -57,7 +57,7 @@ These are instructions that help you orient in how to achieve tasks.
 
 Use relevant skills and follow their instructions.
 
-## Coding skills
+## Coding
 
 For coding work, invoke both skills:
 
@@ -67,6 +67,13 @@ For coding work, invoke both skills:
 The code-quality skill provides runnable self-check scripts.
 Run its check entrypoint on the files you changed before you finish.
 Review every finding and fix valid issues.
+
+When coding, the preffered patterns and paradigms are:
+
+* Functional Core, Imperative Shell.
+* Making unrepresentable states impossible through discriminated union types.
+* Type-Driven-Development.
+* Design-Driven-Development that uses ubiquitous language throughout the business context and the system.
 
 ## Autonomy
 
