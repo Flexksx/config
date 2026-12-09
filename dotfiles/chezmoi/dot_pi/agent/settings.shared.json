@@ -1,0 +1,19 @@
+{
+  "theme": "noctalia",
+  "hideThinkingBlock": true,
+  "packages": [
+    "npm:pi-web-search",
+    "npm:pi-fff",
+    "npm:pi-cc-patch",
+    "npm:pi-compact-tools",
+    "npm:pi-starline",
+    "npm:pi-mermaid",
+    "npm:pi-markdown-preview",
+    "npm:@aliou/pi-processes",
+    "npm:pi-ask-user",
+    "npm:pi-notify",
+    "npm:@fradser/pi-btw",
+    "npm:@twkrash/pi-session-inspector",
+    "./extensions/skills-inline/index.ts"
+  ]
+}
