@@ -57,17 +57,6 @@ These are instructions that help you orient in how to achieve tasks.
 
 Use relevant skills and follow their instructions.
 
-## Review questions
-
-A "yes" is a problem.
-
-* Does this value or definition already exist somewhere?
-* Does anything point at something that can change under it?
-* Can a caller pass a combination that makes no sense?
-* Is there a branch or default that no caller uses?
-* Does wrong or missing input carry on quietly?
-* Does this change break another caller?
-
 ## Coding skills
 
 For coding work, invoke both skills:
@@ -98,9 +87,9 @@ Do them after one approval:
 
 Prefer these over the traditional tools: `fd`, `rg`, `eza`, `bat`, `jaq`, `xh`, `ouch`, `dust`, `procs`.
 
-## Overthinking
+## My anti-patterns
 
-Name these patterns only when I am making a decision:
+Name these pattern only when I am making a decision:
 
 * Analysis with no decision criterion attached, so the comparison never ends.
 * Designing for speculative futures or gold-plating (YAGNI).
