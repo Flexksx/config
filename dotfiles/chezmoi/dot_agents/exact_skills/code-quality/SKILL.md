@@ -72,19 +72,77 @@ For example, a refund operation can require a paid order.
 Prefer excluding invalid combinations over asking every caller to check them.
 Validate external data at runtime, and enforce concurrent state changes at the persistence boundary.
 
-**Design by Contract**
-Specify the conditions a caller must satisfy and the guarantees an operation provides in return.
-Define invariants that operations must preserve.
+**Functional core, imperative shell**
+
+See `../software-engineering/references/functional-core-imperative-interface.md` for guidance.
+
+Like unrepresentable states, this principle prevents a category of problems by design.
+Keep external effects out of the core, so domain decisions cannot perform them.
+Pass explicit inputs to the core and return results for the shell to act on.
+The shell loads data, persists results and handles external failures.
+
+```python
+from datetime import date
+
+# Avoid: the decision depends on a hidden clock and sends an email.
+def notify_if_overdue(invoice, mailer):
+    if invoice.due_date < date.today():
+        mailer.send_reminder(invoice)
+
+# Prefer: the core decides from explicit inputs; the shell performs the effect.
+def is_overdue(due_date: date, today: date) -> bool:
+    return due_date < today
+
+def notify_if_overdue(invoice, mailer):
+    if is_overdue(invoice.due_date, date.today()):
+        mailer.send_reminder(invoice)
+```
 
 **Domain-driven design**
+
+See `../software-engineering/references/domain-driven-design.md` for guidance.
+
 Use domain terms in code and tests so the model reflects the business rules.
 Place each rule in the domain model that controls the relevant state or transition.
+Keeping rules in the model prevents callers from applying different versions of the same rule.
 
-**Functional core, imperative shell**
-Pass explicit inputs to domain decisions and return their results without performing external effects.
-Load data, persist results and handle external failures in the imperative shell.
+```text
+# Avoid: callers decide independently whether an order can be cancelled.
+checkout -> checks order status -> changes status
+support  -> changes status
 
-These are strategies, not outcomes; apply them when they solve a demonstrated problem.
+# Prefer: callers request the transition; the order enforces its rule.
+checkout -> cancel order -> order checks its status
+support  -> cancel order -> order checks its status
+```
+
+**Value objects**
+
+See `../software-engineering/references/domain-driven-design.md` for guidance.
+
+Represent a domain concept by its value, not an identity, and keep it immutable.
+Enforce its rules when creating it so consumers can rely on those rules without repeating validation.
+
+```python
+from dataclasses import dataclass
+from datetime import date
+
+# Avoid: callers must check the same range everywhere.
+def reserve_room(start: date, end: date) -> None:
+    if start >= end:
+        raise ValueError("Start must precede end")
+
+# Prefer: construction enforces the rule once for every consumer.
+@dataclass(frozen=True)
+class DateRange:
+    start: date
+    end: date
+
+    def __post_init__(self) -> None:
+        if self.start >= self.end:
+            raise ValueError("Start must precede end")
+```
+
 Follow the software-engineering skill for design decisions and the test-writing skill for test adequacy.
 
 ## Tactical Rules
