@@ -55,7 +55,14 @@ These are instructions that help you orient in how to achieve tasks.
 
 ## Skills
 
-Use relevant skills and follow their instructions.
+Proactively use skills within your work!
+To avoid bloating your context upfront, Cristian has created
+and curated a collection of skills that are available to you.
+
+Especially when working with code, it is 100% guaranteed that you have to
+invoke the software-engineering, the code-quality and the language-specific skills.
+
+So always do that WITHOUT hesitation!
 
 ## Coding
 
