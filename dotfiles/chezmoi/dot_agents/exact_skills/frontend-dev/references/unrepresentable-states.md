@@ -45,7 +45,7 @@ type UserAccountDataState =
   | { status: 'success'; data: UserAccountData }
   | { status: 'error'; error: Error };
 
-function renderAccount(state: UserAccountDataState) {
+const renderAccount = (state: UserAccountDataState) => {
   switch (state.status) {
     case 'idle':
       return <InitialPrompt />;
@@ -56,7 +56,7 @@ function renderAccount(state: UserAccountDataState) {
     case 'success':
       return <AccountDetails data={state.data} />;
   }
-}
+};
 ```
 
 Model actual behavior: cached data can coexist with a refresh or a refresh error, so do not discard those valid combinations to force a simple union.
@@ -123,7 +123,7 @@ type ButtonCapability =
   | { kind: 'enabled'; label: string; onClick: () => void };
 type FooterModel = { back: ButtonCapability; primary: ButtonCapability };
 
-function projectFooter(state: CheckoutState, dispatch: Dispatch): FooterModel {
+const projectFooter = (state: CheckoutState, dispatch: Dispatch): FooterModel => {
   switch (state.step) {
     case 'shipping':
       return {
@@ -150,9 +150,9 @@ function projectFooter(state: CheckoutState, dispatch: Dispatch): FooterModel {
         primary: { kind: 'enabled', label: 'Done', onClick: () => dispatch({ type: 'CLOSE' }) },
       };
   }
-}
+};
 
-function CapabilityButton({ capability }: { capability: ButtonCapability }) {
+const CapabilityButton = ({ capability }: { capability: ButtonCapability }) => {
   switch (capability.kind) {
     case 'hidden':
       return null;
@@ -162,11 +162,11 @@ function CapabilityButton({ capability }: { capability: ButtonCapability }) {
     case 'enabled':
       return <button onClick={capability.onClick}>{capability.label}</button>;
   }
-}
+};
 
-function CheckoutFooter({ model }: { model: FooterModel }) {
+const CheckoutFooter = ({ model }: { model: FooterModel }) => {
   return <footer><CapabilityButton capability={model.back} /><CapabilityButton capability={model.primary} /></footer>;
-}
+};
 ```
 
 For example, a checkout projection can hide the back button during shipping, enable it during payment, disable it while submitting an order and hide it after confirmation.
@@ -184,13 +184,13 @@ Keep the shell stateless and let each branch provide the controls valid for that
 type FooterOptions = { skip?: () => void; saveDraft?: () => void; continue?: () => void };
 
 // Prefer: the layout is shared, while each state composes its own controls.
-function CheckoutShell({ header, footer, children }: {
+const CheckoutShell = ({ header, footer, children }: {
   header: React.ReactNode;
   footer: React.ReactNode;
   children: React.ReactNode;
-}) {
+}) => {
   return <div><header>{header}</header><main>{children}</main><footer>{footer}</footer></div>;
-}
+};
 
 // Inside the shipping branch:
 <CheckoutShell header="Shipping" footer={<><SkipButton onClick={skipShipping} /><ContinueButton /></>}>
@@ -211,14 +211,14 @@ type Order =
   | { status: 'refunded'; id: string; reason: string };
 
 // Avoid: the child accepts orders it cannot refund.
-function RefundModalBad({ order }: { order: Order }) {
+const RefundModalBad = ({ order }: { order: Order }) => {
   if (order.status !== 'paid') return null;
   return <p>Paid on {order.paidAt.toDateString()}</p>;
-}
+};
 
 // Prefer: callers must narrow the order before rendering the modal.
 type PaidOrder = Extract<Order, { status: 'paid' }>;
-function RefundModal({ order, onRefund }: { order: PaidOrder; onRefund: (id: string) => void }) {
+const RefundModal = ({ order, onRefund }: { order: PaidOrder; onRefund: (id: string) => void }) => {
   return <div><p>Paid on {order.paidAt.toDateString()}</p><button onClick={() => onRefund(order.id)}>Confirm refund</button></div>;
-}
+};
 ```

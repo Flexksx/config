@@ -108,8 +108,9 @@ let totalPrice = $derived(basePrice * (1 + taxRate));
 
 ## Handling data and Resources
 
-Handling data and resources should follow the general principles of layered architecture.
-Each layer should have a clear responsibility and be responsible for its own data and resources.
+Follow the design principles and workflow in [software-engineering](../software-engineering/SKILL.md) when designing frontend code.
+Inspect the existing architecture and place business rules, UI state and external effects within their respective boundaries.
+Keep each layer responsible for its own data and resources, and follow the existing architecture rather than adding layers without need.
 
 Keep in mind that frameworks like Vue and Svelte are really close to a MVVM architecture.
 The `<script>` tag is responsible for the view model and the `<template>` tag is responsible for the view.
@@ -444,6 +445,8 @@ export const setBookStore = () => setContext(KEY, new BookSelectionStore());
 ---
 
 ## References
+
+Use these references for framework-specific examples and documentation:
 
 * [Svelte reactivity examples](references/svelte-reactivity-examples.md) — runes decision matrix, `$state`, `$derived`, `$derived` reassignment behavior, `$effect`, `$effect.pre`, `$state.raw` vs `$state` performance guidance, anti-patterns
 * [Svelte common mistakes](references/svelte-common-mistakes.md) — top 10 Svelte 5 anti-patterns with wrong/right examples: `$effect` for derived state, effects instead of event handlers, syncing linked values via effects, optional chaining breaking dependency tracking, infinite loops, DOM sync with `@attach`, runes inside functions, deep reactivity behavior, TypeScript prop typing mistakes

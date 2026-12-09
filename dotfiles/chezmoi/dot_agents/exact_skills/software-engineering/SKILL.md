@@ -15,7 +15,19 @@ description: >
 Rules for decisions that models get wrong when they scaffold code that must hold over time.
 Generic best practice is always mandatory: YAGNI, SOLID and KISS.
 
-## Careful Design
+## Workflow
+
+1. Explore the existing structure, conventions, boundaries and architecture before designing or changing code.
+   Use code and other repository evidence to understand existing design flaws rather than assuming they exist.
+   Distinguish those findings from changes needed for the task; do not require unrelated refactoring.
+2. For a feature, identify its business logic, rules and constraints, then design and model an implementation within the existing architecture.
+   Use the supporting guidance and relevant references below to evaluate the design, keeping the implementation and feature scope proportionate.
+   If no architecture or design pattern matches, follow the authorization process in Architecture style before choosing one.
+3. Implement the design using the relevant language and code-quality skills, following the existing architecture and conventions.
+
+## Supporting guidance
+
+### Careful Design
 
 Before implementing a feature, think about the design first.
 
@@ -26,7 +38,7 @@ but also alleviate the risk of even implementing a feature in a wrong manner.
 However, thinking about a design does not mean that it is correct.
 
 Evaluate the feature you're trying to implement against the concepts described in the
-`references` director of this skill.
+`references` directory of this skill.
 
 Cristian's general preferences are:
 
@@ -38,7 +50,7 @@ Cristian's general preferences are:
 
 Keep in mind that most of the code you'll have to write, you'll have to also maintain.
 
-## Abstractions
+### Abstractions
 
 An abstraction can take many forms, including a function, type or module.
 Review it with these checks:
@@ -52,12 +64,7 @@ Review it with these checks:
 
 Treat findings as prompts for judgment, not automatic verdicts.
 
-### Represent valid states
-
-When modeling states, transitions or inputs with related fields, read [unrepresentable states](references/unrepresentable-states.md).
-Use types and operations to exclude invalid combinations where the domain warrants it.
-
-### Module boundaries
+#### Module boundaries
 
 Treat modules, packages and classes as boundaries that expose abstractions.
 Review their accessible names with these checks:
@@ -73,7 +80,7 @@ In Python packages, expose the intended names through `__init__.py` and `__all__
 Consumers should use that public API instead of reaching into implementation files.
 Inside the boundary, import from defining files to avoid circular dependencies.
 
-## Naming
+### Naming
 
 Rules about naming stuff
 
@@ -82,7 +89,7 @@ Rules about naming stuff
 - Avoid generics such as `Element`, `Type`, `Data`, `Manager`, `Helper`, `utils`
 - Domain types are named after the word the domain uses, e.g. `Bid`, not `AcceptedBid`
 - Avoid things like `OrderProcessor` in favor of `OrderProcessingService`.
-- No abbrevations, `userIdentifier`, not `usrId`. `connectionPool`, not `cp`.
+- No abbreviations: `userIdentifier`, not `usrId`; `connectionPool`, not `cp`.
 - No *magic values* - every meaningful literal must be a named constant.
 
 **Avoid boolean parameters that switch behavior.**
@@ -140,12 +147,12 @@ Never return `null` to signal failure.
 
 Never swallow errors silently.
 
-## Inheritance
+### Inheritance
 
 Overall best practice to avoid inheritance unless there is clearly a is-a relationship.
 Favor composition over inheritance all time.
 
-## Decouple code from data
+### Decouple code from data
 
 In the case of scripts that perform some business logic or apply configuration, it is critical to separate the code from the data.
 
@@ -245,16 +252,140 @@ def invoice_note(order: Order) -> str:
     return f"VAT {vat_period(order.placed_on).rate_percent}%"
 ```
 
-## Software design
+### Software design
 
 Software design organizes the code that implements system behavior to improve maintainability and speed to market.
 Follow these guidelines within the system architecture.
 
-### Design patterns
+#### Behavior
+
+Behavior is about making code satisfy the business rules it implements.
+
+**Explicit behavior**
+An operation's inputs, conditions and outcomes express its behavioral contract.
+Callers can identify the required conditions, results, effects and failures.
+Hidden inputs, unstated assumptions and silent failures make behavior difficult to predict.
+
+**Enforced invariants**
+Domain rules constrain valid states and transitions.
+The responsible boundaries exclude or reject invalid states and transitions.
+Contradictory states, forbidden transitions and rules left to individual callers permit invalid behavior.
+
+**Make invalid states unrepresentable**
+
+When modeling states, transitions or inputs with related fields, read `references/unrepresentable-states.md`.
+Use types and operations to exclude invalid combinations where the domain warrants it.
+
+Model domain states so callers cannot construct forbidden combinations through the intended API.
+Compare the combinations permitted by the representation with the combinations allowed by the business rules.
+Invalid combinations force consumers to detect and handle states that should not exist.
+
+```python
+from dataclasses import dataclass
+
+# Avoid: these flags allow an unpaid order to be refunded.
+@dataclass(frozen=True)
+class OrderFlags:
+    is_paid: bool
+    is_refunded: bool
+
+# Prefer: each variant represents one valid payment state.
+@dataclass(frozen=True)
+class UnpaidOrder:
+    pass
+
+@dataclass(frozen=True)
+class PaidOrder:
+    pass
+
+@dataclass(frozen=True)
+class RefundedOrder:
+    pass
+
+Order = UnpaidOrder | PaidOrder | RefundedOrder
+
+def pay(order: UnpaidOrder) -> PaidOrder:
+    return PaidOrder()
+
+def refund(order: PaidOrder) -> RefundedOrder:
+    return RefundedOrder()
+```
+
+Expose transitions only for states that permit them.
+For example, a refund operation can require a paid order.
+Prefer excluding invalid combinations over asking every caller to check them.
+Validate external data at runtime, and enforce concurrent state changes at the persistence boundary.
+
+**Functional core, imperative shell**
+
+Read `references/functional-core-imperative-interface.md` when designing domain logic or its boundary.
 
 The personal default is a functional core with an imperative interface, including when using domain-driven design.
-Keep domain logic as pure and immutable as practical, and read `references/functional-core-imperative-interface.md` when designing domain logic or its boundary.
-Apply this preference within the existing architecture.
+Keep domain logic as pure and immutable as practical, and apply this preference within the existing architecture.
+Like unrepresentable states, this principle prevents a category of problems by design.
+Keep external effects out of the core, so domain decisions cannot perform them.
+Pass explicit inputs to the core and return results for the shell to act on.
+The shell loads data, persists results and handles external failures.
+
+```python
+from datetime import date
+
+# Avoid: the decision depends on a hidden clock and sends an email.
+def notify_if_overdue(invoice, mailer):
+    if invoice.due_date < date.today():
+        mailer.send_reminder(invoice)
+
+# Prefer: the core decides from explicit inputs; the shell performs the effect.
+def is_overdue(due_date: date, today: date) -> bool:
+    return due_date < today
+
+def notify_if_overdue(invoice, mailer):
+    if is_overdue(invoice.due_date, date.today()):
+        mailer.send_reminder(invoice)
+```
+
+**Domain-driven design**
+
+Use domain terms in code and tests so the model reflects the business rules.
+Place each rule in the domain model that controls the relevant state or transition.
+Keeping rules in the model prevents callers from applying different versions of the same rule.
+
+```text
+# Avoid: callers decide independently whether an order can be cancelled.
+checkout -> checks order status -> changes status
+support  -> changes status
+
+# Prefer: callers request the transition; the order enforces its rule.
+checkout -> cancel order -> order checks its status
+support  -> cancel order -> order checks its status
+```
+
+**Value objects**
+
+Represent a domain concept by its value, not an identity, and keep it immutable.
+Enforce its rules when creating it so consumers can rely on those rules without repeating validation.
+
+```python
+from dataclasses import dataclass
+from datetime import date
+
+# Avoid: callers must check the same range everywhere.
+def reserve_room(start: date, end: date) -> None:
+    if start >= end:
+        raise ValueError("Start must precede end")
+
+# Prefer: construction enforces the rule once for every consumer.
+@dataclass(frozen=True)
+class DateRange:
+    start: date
+    end: date
+
+    def __post_init__(self) -> None:
+        if self.start >= self.end:
+            raise ValueError("Start must precede end")
+```
+
+#### Design patterns
 
 Identify the patterns used in the code and follow them idiomatically.
 Read the reference for each pattern whose signals match.
@@ -270,13 +401,13 @@ Read the reference for each pattern whose signals match.
 - **Modular monorepo:** several apps and libraries in one repo.
   Reference: `references/monolith-architecture.md`.
 
-## Architecture
+### Architecture
 
 Architecture defines the system’s major parts and their interactions to meet system-wide requirements such as availability, scalability and security.
 These decisions also constrain how the system implements its behavior.
 Some patterns affect both architecture and software design.
 
-### Architecture style
+#### Architecture style
 
 Identify the architecture from the code and follow it idiomatically.
 Before you design anything, read the reference of every architecture whose signals match.
