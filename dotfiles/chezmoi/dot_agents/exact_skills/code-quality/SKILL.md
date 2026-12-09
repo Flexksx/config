@@ -1,7 +1,7 @@
 ---
 name: code-quality
 description: >
-  Code quality rules for unnecessary abstractions, control flow, comments and error handling, with deterministic self-checks.
+  Code quality rules for behavior, unnecessary abstractions, control flow, comments and error handling, with deterministic self-checks.
   Use on any coding task, or when asked for a self-check, code review or quality gate.
   Use it even for a one-line change, because skipped checks can miss problems.
   Do not use for design decisions or module boundaries; use the software-engineering skill instead.
@@ -10,7 +10,84 @@ description: >
 
 # Code quality
 
-## Rules
+## Strategical Rules
+
+### Behavior
+
+Behavior is about making code satisfy the business rules it implements.
+
+**Explicit behavior**
+An operation's inputs, conditions and outcomes express its behavioral contract.
+Callers can identify the required conditions, results, effects and failures.
+Hidden inputs, unstated assumptions and silent failures make behavior difficult to predict.
+
+**Enforced invariants**
+Domain rules constrain valid states and transitions.
+The responsible boundaries exclude or reject invalid states and transitions.
+Contradictory states, forbidden transitions and rules left to individual callers permit invalid behavior.
+
+#### Mechanisms
+
+**Make invalid states unrepresentable**
+
+See `../software-engineering/references/unrepresentable-states.md` for guidance.
+
+Model domain states so callers cannot construct forbidden combinations through the intended API.
+Compare the combinations permitted by the representation with the combinations allowed by the business rules.
+Invalid combinations force consumers to detect and handle states that should not exist.
+
+```python
+from dataclasses import dataclass
+
+# Avoid: these flags allow an unpaid order to be refunded.
+@dataclass(frozen=True)
+class OrderFlags:
+    is_paid: bool
+    is_refunded: bool
+
+# Prefer: each variant represents one valid payment state.
+@dataclass(frozen=True)
+class UnpaidOrder:
+    pass
+
+@dataclass(frozen=True)
+class PaidOrder:
+    pass
+
+@dataclass(frozen=True)
+class RefundedOrder:
+    pass
+
+Order = UnpaidOrder | PaidOrder | RefundedOrder
+
+def pay(order: UnpaidOrder) -> PaidOrder:
+    return PaidOrder()
+
+def refund(order: PaidOrder) -> RefundedOrder:
+    return RefundedOrder()
+```
+
+Expose transitions only for states that permit them.
+For example, a refund operation can require a paid order.
+Prefer excluding invalid combinations over asking every caller to check them.
+Validate external data at runtime, and enforce concurrent state changes at the persistence boundary.
+
+**Design by Contract**
+Specify the conditions a caller must satisfy and the guarantees an operation provides in return.
+Define invariants that operations must preserve.
+
+**Domain-driven design**
+Use domain terms in code and tests so the model reflects the business rules.
+Place each rule in the domain model that controls the relevant state or transition.
+
+**Functional core, imperative shell**
+Pass explicit inputs to domain decisions and return their results without performing external effects.
+Load data, persist results and handle external failures in the imperative shell.
+
+These are strategies, not outcomes; apply them when they solve a demonstrated problem.
+Follow the software-engineering skill for design decisions and the test-writing skill for test adequacy.
+
+## Tactical Rules
 
 Remove unnecessary code that future readers must evaluate and maintain.
 Apply these rules during implementation and review:
