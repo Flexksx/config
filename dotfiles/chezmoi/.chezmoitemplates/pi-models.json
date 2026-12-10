@@ -1,0 +1,166 @@
+{
+  "$schema": "https://pi.dev/schemas/models.schema.json",
+  "providers": {
+    "ollama": {
+      "baseUrl": "http://127.0.0.1:11434/v1",
+      "api": "openai-completions",
+      "apiKey": "ollama",
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false
+      },
+      "models": []
+    },
+    "github-copilot": {
+      "modelOverrides": {
+        "gpt-5.3-codex": {
+          "contextWindow": 272000
+        },
+        "gpt-5.4-nano": {
+          "contextWindow": 272000
+        },
+        "gpt-5.6-luna": {
+          "contextWindow": 272000
+        },
+        "gpt-5.6-sol": {
+          "contextWindow": 272000
+        },
+        "gpt-6-astra": {
+          "contextWindow": 272000
+        },
+        "gpt-6-luna": {
+          "contextWindow": 272000
+        },
+        "gpt-6-sol": {
+          "contextWindow": 272000
+        },
+        "gpt-6.1-sol": {
+          "contextWindow": 272000
+        },
+        "gpt-6.1-terra": {
+          "contextWindow": 272000
+        },
+        "gpt-6.2-astra": {
+          "contextWindow": 272000
+        },
+        "gpt-6.2-sol": {
+          "contextWindow": 272000
+        }
+      }
+    },
+    "openrouter": {
+      "modelOverrides": {
+        "~deepseek/deepseek-flash-latest": {
+          "compat": {
+            "openRouterRouting": {
+              "only": [
+                "DeepSeek"
+              ],
+              "allow_fallbacks": false
+            }
+          }
+        },
+        "~deepseek/deepseek-pro-latest": {
+          "compat": {
+            "openRouterRouting": {
+              "only": [
+                "DeepSeek"
+              ],
+              "allow_fallbacks": false
+            }
+          }
+        },
+        "~deepseek/deepseek-v4-flash-latest": {
+          "compat": {
+            "openRouterRouting": {
+              "only": [
+                "DeepSeek"
+              ],
+              "allow_fallbacks": false
+            }
+          }
+        },
+        "deepseek/deepseek-v4-flash": {
+          "compat": {
+            "openRouterRouting": {
+              "only": [
+                "DeepSeek"
+              ],
+              "allow_fallbacks": false
+            }
+          }
+        },
+        "deepseek/deepseek-v4-flash-0731": {
+          "compat": {
+            "openRouterRouting": {
+              "only": [
+                "DeepSeek"
+              ],
+              "allow_fallbacks": false
+            }
+          }
+        },
+        "deepseek/deepseek-v4-flash-vision-exp": {
+          "compat": {
+            "openRouterRouting": {
+              "only": [
+                "DeepSeek"
+              ],
+              "allow_fallbacks": false
+            }
+          }
+        },
+        "deepseek/deepseek-v4-pro": {
+          "compat": {
+            "openRouterRouting": {
+              "only": [
+                "DeepSeek"
+              ],
+              "allow_fallbacks": false
+            }
+          }
+        },
+        "deepseek/deepseek-v4-pro-0423": {
+          "compat": {
+            "openRouterRouting": {
+              "only": [
+                "DeepSeek"
+              ],
+              "allow_fallbacks": false
+            }
+          }
+        },
+        "deepseek/deepseek-v4-pro-0813": {
+          "compat": {
+            "openRouterRouting": {
+              "only": [
+                "DeepSeek"
+              ],
+              "allow_fallbacks": false
+            }
+          }
+        },
+        "deepseek/deepseek-v4.1-flash": {
+          "compat": {
+            "openRouterRouting": {
+              "only": [
+                "DeepSeek"
+              ],
+              "allow_fallbacks": false
+            }
+          }
+        },
+        "deepseek/deepseek-v4.1-flash-1017": {
+          "compat": {
+            "openRouterRouting": {
+              "only": [
+                "DeepSeek"
+              ],
+              "allow_fallbacks": false
+            }
+          }
+        }
+      }
+    }
+  }
+}
