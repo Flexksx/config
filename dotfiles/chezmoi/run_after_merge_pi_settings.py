@@ -10,14 +10,17 @@ AGENT_DIRECTORY_NAME = ".pi"
 AGENT_SUBDIRECTORY_NAME = "agent"
 SHARED_SETTINGS_FILE_NAME = "settings.shared.json"
 PI_SETTINGS_FILE_NAME = "settings.json"
-SHARED_SETTING_KEYS = frozenset({"theme", "hideThinkingBlock", "packages"})
+MODEL_THINKING_LEVELS_KEY = "modelThinkingLevels"
+SHARED_SETTING_KEYS = frozenset(
+    {"theme", "hideThinkingBlock", "packages", MODEL_THINKING_LEVELS_KEY}
+)
 LOCAL_SETTING_KEYS = frozenset(
     {
         "externalEditor",
         "defaultProvider",
         "defaultModel",
         "defaultThinkingLevel",
-        "modelThinkingLevels",
+        MODEL_THINKING_LEVELS_KEY,
         "enabledModels",
         "lastChangelogVersion",
         "extensionChangelogVersions",
@@ -50,10 +53,18 @@ def merge_settings(
     if unknown_local_keys:
         raise ValueError(f"Pi settings have unowned keys: {sorted(unknown_local_keys)}")
 
-    return {
+    merged_settings: dict[str, object] = {
         **shared_settings,
         **{key: value for key, value in local_settings.items() if key in LOCAL_SETTING_KEYS},
     }
+    if MODEL_THINKING_LEVELS_KEY in shared_settings:
+        shared_levels: object = shared_settings[MODEL_THINKING_LEVELS_KEY]
+        local_levels: object = local_settings.get(MODEL_THINKING_LEVELS_KEY, {})
+        if not isinstance(shared_levels, dict) or not isinstance(local_levels, dict):
+            raise TypeError(f"{MODEL_THINKING_LEVELS_KEY} must be a JSON object")
+        merged_settings[MODEL_THINKING_LEVELS_KEY] = {**local_levels, **shared_levels}
+
+    return merged_settings
 
 
 def write_settings(path: Path, settings: dict[str, object]) -> None:

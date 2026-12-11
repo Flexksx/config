@@ -1,6 +1,16 @@
 {
-  "theme": "noctalia",
+  "theme": "system",
   "hideThinkingBlock": true,
+  "modelThinkingLevels": {
+    "github-copilot/gpt-6.2-sol": "medium",
+    "github-copilot/gpt-6.1-sol": "medium",
+    "github-copilot/gpt-6-sol": "medium",
+    "github-copilot/gpt-6-luna": "medium",
+    "openai-codex/gpt-6.2-sol": "medium",
+    "openai-codex/gpt-6.1-sol": "medium",
+    "openai-codex/gpt-6-sol": "medium",
+    "openai-codex/gpt-6-luna": "medium"
+  },
   "packages": [
     "npm:pi-web-search",
     "npm:pi-fff",

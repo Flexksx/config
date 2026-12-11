@@ -27,6 +27,7 @@ class MergePiSettingsTest(unittest.TestCase):
             "defaultProvider": "openrouter",
             "defaultModel": "deepseek/deepseek-v4.1-flash",
             "defaultThinkingLevel": "high",
+            "modelThinkingLevels": {"openrouter/deepseek/deepseek-v4.1-flash": "low"},
             "enabledModels": ["openrouter/*"],
             "lastChangelogVersion": "1.7.0",
         }
@@ -43,10 +44,40 @@ class MergePiSettingsTest(unittest.TestCase):
                 "defaultProvider": "openrouter",
                 "defaultModel": "deepseek/deepseek-v4.1-flash",
                 "defaultThinkingLevel": "high",
+                "modelThinkingLevels": {"openrouter/deepseek/deepseek-v4.1-flash": "low"},
                 "enabledModels": ["openrouter/*"],
                 "lastChangelogVersion": "1.7.0",
             },
         )
+
+    def test_merge_settings_shared_thinking_levels_override_only_listed_models(self) -> None:
+        shared_settings: dict[str, object] = {
+            "modelThinkingLevels": {
+                "openai-codex/gpt-6.2-sol": "medium",
+                "openai-codex/gpt-6-luna": "medium",
+            },
+        }
+        local_settings: dict[str, object] = {
+            "modelThinkingLevels": {
+                "openai-codex/gpt-6.2-sol": "high",
+                "openrouter/deepseek/deepseek-v4.1-flash": "low",
+            },
+        }
+
+        merged_settings: dict[str, object] = merge_settings(shared_settings, local_settings)
+
+        self.assertEqual(
+            merged_settings["modelThinkingLevels"],
+            {
+                "openai-codex/gpt-6.2-sol": "medium",
+                "openai-codex/gpt-6-luna": "medium",
+                "openrouter/deepseek/deepseek-v4.1-flash": "low",
+            },
+        )
+
+    def test_merge_settings_rejects_non_object_thinking_levels(self) -> None:
+        with self.assertRaisesRegex(TypeError, "modelThinkingLevels must be a JSON object"):
+            merge_settings({"modelThinkingLevels": {}}, {"modelThinkingLevels": []})
 
     def test_rejects_a_pi_setting_without_an_owner(self) -> None:
         with self.assertRaisesRegex(
