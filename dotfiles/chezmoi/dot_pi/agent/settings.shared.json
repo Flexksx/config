@@ -24,6 +24,8 @@
     "npm:pi-notify",
     "npm:@fradser/pi-btw",
     "npm:@twkrash/pi-session-inspector",
-    "./extensions/skills-inline/index.ts"
+    "npm:@flexksx/pi-header",
+    "npm:@flexksx/pi-skills-inline",
+    "npm:@flexksx/pi-subagents"
   ]
 }
