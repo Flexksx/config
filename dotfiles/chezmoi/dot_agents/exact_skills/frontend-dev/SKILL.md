@@ -14,7 +14,7 @@ description: >
 
 This skill covers frontend development principles and reactivity patterns.
 
-When modeling UI state or component boundaries, read [unrepresentable UI states](references/unrepresentable-states.md).
+Use [make-illegal-states-unrepresentable](../make-illegal-states-unrepresentable/SKILL.md) when modeling UI state or component props with dependent fields.
 
 ## General Coding Standards
 

@@ -42,7 +42,6 @@ Evaluate the feature you're trying to implement against the concepts described i
 
 Cristian's general preferences are:
 
-- Adhering as much as possible to the principles of `unrepresentable-states.md`.
 - Using DDD for clarity and ease of implementation and flexibility when new features are needed.
 - Avoid over-engineering an implementation as well asa feature scope.
 - Avoid over-simplification that make the code hard to reason about.
@@ -261,68 +260,26 @@ Follow these guidelines within the system architecture.
 
 Behavior is about making code satisfy the business rules it implements.
 
-**Explicit behavior**
+##### Explicit behavior
+
 An operation's inputs, conditions and outcomes express its behavioral contract.
 Callers can identify the required conditions, results, effects and failures.
 Hidden inputs, unstated assumptions and silent failures make behavior difficult to predict.
 
-**Enforced invariants**
+##### Enforced invariants
+
 Domain rules constrain valid states and transitions.
 The responsible boundaries exclude or reject invalid states and transitions.
 Contradictory states, forbidden transitions and rules left to individual callers permit invalid behavior.
 
-**Make invalid states unrepresentable**
+Use [make-illegal-states-unrepresentable](../make-illegal-states-unrepresentable/SKILL.md) when modeling states, transitions, or inputs with related fields.
 
-When modeling states, transitions or inputs with related fields, read `references/unrepresentable-states.md`.
-Use types and operations to exclude invalid combinations where the domain warrants it.
-
-Model domain states so callers cannot construct forbidden combinations through the intended API.
-Compare the combinations permitted by the representation with the combinations allowed by the business rules.
-Invalid combinations force consumers to detect and handle states that should not exist.
-
-```python
-from dataclasses import dataclass
-
-# Avoid: these flags allow an unpaid order to be refunded.
-@dataclass(frozen=True)
-class OrderFlags:
-    is_paid: bool
-    is_refunded: bool
-
-# Prefer: each variant represents one valid payment state.
-@dataclass(frozen=True)
-class UnpaidOrder:
-    pass
-
-@dataclass(frozen=True)
-class PaidOrder:
-    pass
-
-@dataclass(frozen=True)
-class RefundedOrder:
-    pass
-
-Order = UnpaidOrder | PaidOrder | RefundedOrder
-
-def pay(order: UnpaidOrder) -> PaidOrder:
-    return PaidOrder()
-
-def refund(order: PaidOrder) -> RefundedOrder:
-    return RefundedOrder()
-```
-
-Expose transitions only for states that permit them.
-For example, a refund operation can require a paid order.
-Prefer excluding invalid combinations over asking every caller to check them.
-Validate external data at runtime, and enforce concurrent state changes at the persistence boundary.
-
-**Functional core, imperative shell**
+##### Functional core, imperative shell
 
 Read `references/functional-core-imperative-interface.md` when designing domain logic or its boundary.
 
 The personal default is a functional core with an imperative interface, including when using domain-driven design.
 Keep domain logic as pure and immutable as practical, and apply this preference within the existing architecture.
-Like unrepresentable states, this principle prevents a category of problems by design.
 Keep external effects out of the core, so domain decisions cannot perform them.
 Pass explicit inputs to the core and return results for the shell to act on.
 The shell loads data, persists results and handles external failures.
@@ -344,7 +301,7 @@ def notify_if_overdue(invoice, mailer):
         mailer.send_reminder(invoice)
 ```
 
-**Domain-driven design**
+##### Domain-driven design
 
 Use domain terms in code and tests so the model reflects the business rules.
 Place each rule in the domain model that controls the relevant state or transition.
@@ -360,7 +317,7 @@ checkout -> cancel order -> order checks its status
 support  -> cancel order -> order checks its status
 ```
 
-**Value objects**
+##### Value objects
 
 Represent a domain concept by its value, not an identity, and keep it immutable.
 Enforce its rules when creating it so consumers can rely on those rules without repeating validation.
