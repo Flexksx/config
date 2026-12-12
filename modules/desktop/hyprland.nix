@@ -3,7 +3,7 @@
 in {
   flake.modules.nixos.hyprland = {
     pkgs,
-    inputs,
+    inputPackages,
     ...
   }: {
     imports = [
@@ -20,8 +20,8 @@ in {
     programs.hyprland = {
       enable = true;
       withUWSM = true;
-      package = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.default;
-      portalPackage = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
+      package = inputPackages.hyprland.default;
+      portalPackage = inputPackages.hyprland.xdg-desktop-portal-hyprland;
     };
 
     xdg.portal = {
@@ -49,9 +49,9 @@ in {
 
     environment.sessionVariables = {
       NIXOS_OZONE_WL = "1";
-      HYMISSION_PLUGIN = "${inputs.hymission.packages.${pkgs.stdenv.hostPlatform.system}.hymission}/lib/libhymission.so";
-      HYPR_DYNAMIC_CURSORS_PLUGIN = "${inputs.hypr-dynamic-cursors.packages.${pkgs.stdenv.hostPlatform.system}.default}/lib/libhypr-dynamic-cursors.so";
-      HYPRBARS_PLUGIN = "${inputs.hyprland-plugins.packages.${pkgs.stdenv.hostPlatform.system}.hyprbars}/lib/libhyprbars.so";
+      HYMISSION_PLUGIN = "${inputPackages.hymission.hymission}/lib/libhymission.so";
+      HYPR_DYNAMIC_CURSORS_PLUGIN = "${inputPackages.hypr-dynamic-cursors.default}/lib/libhypr-dynamic-cursors.so";
+      HYPRBARS_PLUGIN = "${inputPackages.hyprland-plugins.hyprbars}/lib/libhyprbars.so";
     };
   };
 

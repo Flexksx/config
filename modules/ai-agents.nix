@@ -13,6 +13,7 @@ in {
   flake.modules.homeManager.ai-agents = {
     pkgs,
     inputs,
+    inputPackages,
     ...
   }: let
     unstable = import inputs.nixpkgs-unstable {
@@ -22,13 +23,13 @@ in {
   in {
     config = {
       home.packages = [
-        inputs.claude-code.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
-        inputs.codex-cli-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
+        inputPackages.claude-code.claude-code
+        inputPackages.codex-cli-nix.default
         unstable.github-copilot-cli
-        inputs.opencode.packages.${pkgs.stdenv.hostPlatform.system}.opencode
-        unstable.pi-coding-agent
-        inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.default
-        inputs.antigravity-nix.packages.${pkgs.stdenv.hostPlatform.system}.google-antigravity-cli
+        inputPackages.opencode.opencode
+        inputPackages.pi.pi
+        inputPackages.antigravity-nix.default
+        inputPackages.antigravity-nix.google-antigravity-cli
         pkgs.nodejs
         unstable.bun
       ];

@@ -2,6 +2,7 @@
   flake.modules.homeManager.home-packages = {
     pkgs,
     inputs,
+    inputPackages,
     lib,
     ...
   }: let
@@ -43,7 +44,7 @@
       fragments
       nautilus
       bitwarden-cli
-      inputs.zen-browser.packages."${pkgs.stdenv.hostPlatform.system}".default
+      inputPackages.zen-browser.default
       unstable.awww
       quickshell
       vicinae
@@ -76,7 +77,7 @@
 
     themingPackages = with pkgs; [
       material-symbols
-      inputs.mcmojave-hyprcursor.packages.${pkgs.stdenv.hostPlatform.system}.default
+      inputPackages.mcmojave-hyprcursor.default
     ];
   in {
     home.packages = musicPackages ++ desktopPackages ++ systemSettingPackages ++ themingPackages;

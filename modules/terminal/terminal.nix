@@ -11,6 +11,7 @@ in {
     lib,
     pkgs,
     inputs,
+    inputPackages,
     ...
   }: let
     pkgs-unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
@@ -20,8 +21,8 @@ in {
     home.packages = with pkgs; [
       cfg-script
       power-script
-      inputs.turb.packages.${pkgs.stdenv.hostPlatform.system}.default
-      inputs.slackcli.packages.${pkgs.stdenv.hostPlatform.system}.default
+      inputPackages.turb.default
+      inputPackages.slackcli.default
       nh
       nvd
       nix-output-monitor

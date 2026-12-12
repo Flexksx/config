@@ -8,6 +8,7 @@
     claude-code.url = "github:sadjow/claude-code-nix";
     codex-cli-nix.url = "github:sadjow/codex-cli-nix";
     opencode.url = "github:anomalyco/opencode/v2.1.2";
+    pi.url = "github:earendil-works/pi/stable";
     turb = {
       url = "github:flexksx/turb";
       inputs.nixpkgs.follows = "nixpkgs";

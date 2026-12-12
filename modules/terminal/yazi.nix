@@ -8,12 +8,12 @@ in {
 
   flake.modules.homeManager.yazi = {
     pkgs,
-    inputs,
+    inputPackages,
     ...
   }: {
     programs.yazi = {
       enable = true;
-      package = inputs.yazi.packages.${pkgs.stdenv.hostPlatform.system}.default;
+      package = inputPackages.yazi.default;
       shellWrapperName = "y";
     };
 

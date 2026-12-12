@@ -2,6 +2,7 @@
   flake.modules.nixos.fonts = {
     pkgs,
     inputs,
+    inputPackages,
     ...
   }: let
     pkgs-unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
@@ -21,7 +22,7 @@
         google-fonts
         liberation_ttf
         source-serif-pro
-        inputs.apple-fonts.packages.${pkgs.stdenv.hostPlatform.system}.sf-pro
+        inputPackages.apple-fonts.sf-pro
         inter
         ibm-plex
         lilex
