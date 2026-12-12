@@ -44,6 +44,16 @@ Below is the stylistic profile you have to respect.
     Use: If the test fails, inspect the logs.
     ```
 
+  * *nominalizations*
+
+    ```text
+    Avoid: A save without locking or a version check can overwrite newer data.
+    Use: If the repository saves without a lock or version check, it can overwrite newer data.
+
+    Avoid: The shell supplies the version for an atomic compare and write.
+    Use: The shell passes the expected version.
+    ```
+
 ## Operational behavior
 
 These are instructions that help you orient in how to achieve tasks.
