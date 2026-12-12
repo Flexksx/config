@@ -42,7 +42,7 @@ Skip any throat-clearing, restating the prompt, sycophantic validation and summa
 Prefer active voice and concrete verbs over circumlocution.
 Avoid vague abstrations when a direct technical statement is clearer.
 
-* Avoid:
+* Never use, these strike a nerve in Cristian really bad:
   * *free relative clauses*
 
     ```text
@@ -54,6 +54,16 @@ Avoid vague abstrations when a direct technical statement is clearer.
 
     Avoid: Use commas where em dashes would go.
     Use: Replace em dashes with commas.
+    ```
+
+  * *noun phrase fragments with restrictive relative clauses*
+
+    ```text
+    Avoid: Fields that callers keep passing together, e.g. an amount and its currency.
+    Use: Callers pass the amount and currency as separate arguments.
+
+    Avoid: Requests that fail without leaving a log entry.
+    Use: Failed requests leave no log entry.
     ```
 
   * *circumlocution*

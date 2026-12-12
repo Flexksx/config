@@ -30,7 +30,7 @@ about a business event in the system.
 
 - Using synonimss, analogies or whatever other wording other than the business terms.
 
-**Signs of iteration needed:**
+**Smells:**
 
 - Small, generic methods like `updateUser`, `set_status`, `processData`.
   Unless a stakeholder says "I am going to *manage the order*", the code leaks mechanics.
@@ -45,9 +45,55 @@ about a business event in the system.
 
 ## Value objects
 
-Use a value object for a domain concept identified by its value rather than an ID, such as money or a date range.
-Keep it immutable and validate its rules when it is created.
-Keep domain value objects independent of storage and transport formats.
+Value objects are identity-less objects in the concept of the domain.
+If an entity is an object that has to be explicitly persisted and identified,
+a value object is used specifically for things that do not need that.
+
+Some objects in the domain may tend to look like aggregate roots,
+when in fact those are also value objects.
+As a rule of thumb, an aggregate root has the role of aggregating entities
+and value object in the scope where it is part of a single transaction.
+
+Value objects are immutable and their main use case
+is enforcing and guaranteeing business invariants.
+
+**Smells:**
+
+- Repeated validation all over the codebase on primitive-typed fields may indicate
+  the need of using a value object.
+
+```java
+import java.util.Objects;
+
+// Avoid: other consumers of a raw total must enforce the same rule.
+final class OrderWithPrimitiveTotal {
+    private final int total;
+
+    OrderWithPrimitiveTotal(int total) {
+        if (total <= 0) {
+            throw new IllegalArgumentException("Order total must be positive.");
+        }
+        this.total = total;
+    }
+}
+
+// Prefer: the value object guarantees positivity for every consumer.
+record PositiveValue(int value) {
+    PositiveValue {
+        if (value <= 0) {
+            throw new IllegalArgumentException("Value must be positive.");
+        }
+    }
+}
+
+final class Order {
+    private final PositiveValue total;
+
+    Order(PositiveValue total) {
+        this.total = total;
+    }
+}
+```
 
 ## Entities
 
