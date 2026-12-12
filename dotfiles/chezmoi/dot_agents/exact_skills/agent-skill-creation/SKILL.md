@@ -1,7 +1,7 @@
 ---
 name: agent-skill-creation
 description: >
-  Write and review agent skill instructions and SKILL.md descriptions.
+  Write and review agent skill instructions and `SKILL.md` descriptions.
   Use when creating or editing a skill, or when a skill loads on the wrong prompts or gives unclear directions.
   Do not use for ordinary project documentation that is not an agent skill.
 ---

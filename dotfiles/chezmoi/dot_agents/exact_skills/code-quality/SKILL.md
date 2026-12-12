@@ -1,11 +1,11 @@
 ---
 name: code-quality
 description: >
-  Code quality rules for behavior, unnecessary abstractions, control flow, comments and error handling, with deterministic self-checks.
+  Code quality rules for behavior, unnecessary abstractions, control flow, comments and error handling, with deterministic self-checks in `scripts/cli.py`.
   Use on any coding task, or when asked for a self-check, code review or quality gate.
   Use it even for a one-line change, because skipped checks can miss problems.
+  Supports Python, TypeScript, and Java.
   Do not use for design decisions or module boundaries; use the software-engineering skill instead.
-  Supports Python, TypeScript and Java.
 ---
 
 # Code quality

@@ -1,11 +1,11 @@
 ---
 name: code-investigation
 description: >
-  Narrow a codebase search to the path that explains a feature or behavior.
-  Use when asked where a feature lives, what runs after an action, why a result occurs,
-  where a rule or value comes from, or what a proposed change would affect.
-  Use even when the request names no file or symbol.
-  For designing the change itself, use software-engineering.
+  Trace features and behavior through code with `rg` and `fd`.
+  Use to locate a feature, explain a result, trace a rule or value to its source,
+  or find the callers and flows a proposed change would affect.
+  Use even without a file or symbol name.
+  Do not use for designing the change; use `software-engineering` instead.
 ---
 
 # Code Investigation

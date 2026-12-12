@@ -12,7 +12,7 @@
 
 ## Children (Default Slot Replacement)
 
-### Svelte 4: <slot />
+### Svelte 4: Default slot
 
 ```svelte
 <!-- Card.svelte -->

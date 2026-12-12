@@ -39,6 +39,8 @@ exclude = [
   # Specific files or patterns
   "CHANGELOG.md",
   "LICENSE.md",
+  # The OpenRGB README links to upstream assets absent from this repo.
+  "modules/hosts/rog/openrgb/README.md",
 ]
 
 # Respect .gitignore files when scanning directories (default: true)

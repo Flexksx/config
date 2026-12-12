@@ -13,6 +13,8 @@ repeating the same thing in other words.
 
 Code examples should be brief and illustrate functionality
 
+When you're done with any changes, run `just ci` to check that lint is passing.
+
 ### Code examples
 
 Blocks with code examples should contain the example and the

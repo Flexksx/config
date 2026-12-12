@@ -151,9 +151,13 @@ Never swallow errors silently.
 Overall best practice to avoid inheritance unless there is clearly a is-a relationship.
 Favor composition over inheritance all time.
 
-### Decouple code from data
+### Separate code from data and configuration
 
-In the case of scripts that perform some business logic or apply configuration, it is critical to separate the code from the data.
+Keep behavior and invariants in code.
+Pass case and deployment values as inputs instead of branching on names or reading ambient configuration.
+Compose and validate shared and environment inputs at the entry point.
+Do not turn invariants into configuration switches.
+Use [make-illegal-states-unrepresentable](../make-illegal-states-unrepresentable/SKILL.md) to exclude invalid combinations from the internal model.
 
 Symptoms:
 
