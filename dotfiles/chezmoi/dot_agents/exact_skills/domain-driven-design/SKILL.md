@@ -14,9 +14,34 @@ Prefer pairing DDD with the Functional-Core-Imperative-Shell to keep the domain 
 
 ## Ubiquitous language
 
-Use the same domain terms in conversations, code, and tests.
-Use the existing term for a concept instead of inventing a synonym.
-Clarify a term that has different meanings before using it in the model.
+DDD mandates usage of ubiquitous language within the codebase and the model
+to facilitate the understanding of the developers of the business process.
+
+To establish ubiquitous language, extract the words from the users/stakeholders
+about a business event in the system.
+
+**Common pitfalls:**
+
+- Naming a class/method after the technical capability or the UI interaction happening.
+  e.g. `subscription.setStatus(Status.CANCELED)` is a technical/CRUD concern,
+  but `subscription.cancel()` is a proper business logic concern.
+  Similarly, `account.subtractBalance(100)`/`account.addBalance(100)` treat the domain
+  as a dumb data structure, whereas `account.withdraw(100)` and `account.deposit(100)` is semantic.
+
+- Using synonimss, analogies or whatever other wording other than the business terms.
+
+**Signs of iteration needed:**
+
+- Small, generic methods like `updateUser`, `set_status`, `processData`.
+  Unless a stakeholder says "I am going to *manage the order*", the code leaks mechanics.
+
+- Programming by convention, when a business operation needs to be performed and it takes
+  multiple steps, syncing different fields together separately to arrive to the desired state.
+  e.g. "if the user clicks X, it updates the `is_active = false` and sets `flag_type=2` which
+  we use for suspended accounts" should be just a simple `userAccount.suspend()`.
+
+- Anemic domain models, which are an overall antipattern of DDD, because they are
+  scatterring and drawing the business logic far away from the model they relate to.
 
 ## Value objects
 

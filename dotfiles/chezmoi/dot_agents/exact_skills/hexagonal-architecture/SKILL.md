@@ -1,3 +1,12 @@
+---
+name: hexagonal-architecture
+description: >
+  Ports and adapters, dependency direction, and transaction boundaries in hexagonal architecture.
+  Use when designing or reviewing use cases, inbound or outbound ports, or adapters.
+  Use even if the request only describes keeping the core independent of infrastructure.
+  For choosing an architecture, use software-engineering.
+---
+
 # Hexagonal Architecture
 
 The domain model and the use cases form the core of each domain.

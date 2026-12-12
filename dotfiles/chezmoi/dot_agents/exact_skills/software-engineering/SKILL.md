@@ -350,7 +350,7 @@ Read the reference for each pattern whose signals match.
 - **Domain-driven design:** domain models, bounded contexts or aggregates.
   Reference: `references/domain-driven-design.md`.
 - **Hexagonal:** `*UseCase` or `*Port` types, `port` or `adapter` folders, `ports.py` or `*.ports.ts` files.
-  Reference: `references/hexagonal-architecture.md`.
+  Use [hexagonal-architecture](../hexagonal-architecture/SKILL.md).
 - **MVVM:** views bound to view models or UI state classes.
   Reference: `references/mvvm-architecture.md`.
 - **Layered (n-tier):** controllers call services, and services call repositories.
