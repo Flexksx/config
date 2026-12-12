@@ -1,3 +1,13 @@
+---
+name: domain-driven-design
+description: >
+  Domain modeling with shared business terms, value objects, entities, and aggregates.
+  Use when choosing value objects or entities, or defining an `AggregateRoot` boundary.
+  Use even if the request only describes entities that must change in one transaction.
+  For architecture or module layout, use software-engineering.
+  Do not use for excluding invalid state combinations through types; use make-illegal-states-unrepresentable instead.
+---
+
 # Domain-Driven Design
 
 Prefer pairing DDD with a functional core and imperative interface to keep domain rules separate from side effects.
