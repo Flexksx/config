@@ -16,6 +16,7 @@
     "npm:pi-fff",
     "npm:pi-lsp-extension",
     "npm:pi-cc-patch",
+    "npm:pi-openai-codex-compat",
     "npm:pi-compact-tools",
     "npm:pi-starline",
     "npm:pi-mermaid",
