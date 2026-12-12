@@ -1,8 +1,14 @@
 {
-  "cli_default_open_behavior": "new_window",
-  "vim_mode": true,
+  "semantic_tokens": "combined",
+  "base_keymap": "Zed",
+  "ui_font_weight": 400.0,
+  "ui_font_size": 15.0,
+  "buffer_line_height": "comfortable",
+  "buffer_font_size": 14.0,
   "buffer_font_family": ".ZedMono",
   "buffer_font_weight": 500,
+  "cli_default_open_behavior": "new_window",
+  "vim_mode": true,
   "theme": {
     "mode": "system",
     "light": "Gruvbox Material Light Mix",
@@ -10,27 +16,6 @@
   },
   "agent": {
     "enabled": true
-  },
-  "lsp": {
-    "nix": {
-      "binary": {
-        "path_lookup": true
-      }
-    },
-    "lua-language-server": {
-      "binary": {
-        "path_lookup": true
-      }
-    },
-    "spring-boot": {
-      "binary": {
-        "path": "java",
-        "arguments": [
-          "-jar",
-          "/path/to/spring-boot-lsp.jar"
-        ]
-      }
-    }
   },
   "languages": {
     "Lua": {
@@ -47,11 +32,36 @@
       },
       "format_on_save": "on"
     },
+    "Nix": {
+      "language_servers": [
+        "nixd",
+        "!nil"
+      ]
+    },
     "Python": {
       "language_servers": [
         "ruff",
         "ty"
       ]
+    },
+    "Svelte": {
+      "language_servers": [
+        "svelte-language-server",
+        "eslint",
+        "!biome",
+        "..."
+      ],
+      "formatter": "prettier"
+    },
+    "Vue.js": {
+      "language_servers": [
+        "vue-language-server",
+        "vtsls",
+        "eslint",
+        "!biome",
+        "..."
+      ],
+      "formatter": "prettier"
     }
   },
   "load_direnv": "shell_hook",
