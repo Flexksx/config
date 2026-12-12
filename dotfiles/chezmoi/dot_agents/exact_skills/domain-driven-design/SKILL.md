@@ -10,16 +10,7 @@ description: >
 
 # Domain-Driven Design
 
-Prefer pairing DDD with a functional core and imperative interface to keep domain rules separate from side effects.
-Follow `functional-core-imperative-interface.md`.
-
-## Procedure
-
-1. Find the terms and business rules in the existing code and domain documentation.
-   Ask a domain expert when a term or rule is unclear.
-2. Identify values, entities, and the business constraints that must hold when they change.
-3. Group entities into aggregates where a business constraint requires them to change together.
-4. Implement each aggregate operation in one transaction and test its constraints.
+Prefer pairing DDD with the Functional-Core-Imperative-Shell to keep the domain rules pure.
 
 ## Ubiquitous language
 
