@@ -1,149 +1,133 @@
 ---
 name: hexagonal-architecture
 description: >
-  Ports and adapters, dependency direction, and transaction boundaries in hexagonal architecture.
-  Use when designing or reviewing use cases, inbound or outbound ports, or adapters.
+  Ports and adapters, dependency direction, and layer enforcement in hexagonal architecture.
+  Use when designing or reviewing use cases, ports, adapters, or checks such as `lint-imports` or `depcruise` for those boundaries.
   Use even if the request only describes keeping the core independent of infrastructure.
-  For choosing an architecture, use software-engineering.
+  Do not use for choosing an architecture; use software-engineering instead.
 ---
 
 # Hexagonal Architecture
 
-The domain model and the use cases form the core of each domain.
-The core and the adapters interact only through ports.
-An inbound port is a use case, and inbound adapters call it.
-An outbound port is an interface that a use case calls, and an outbound adapter implements it.
+## Dependency direction
 
-## Folder layout
+Judge the architecture by its dependencies, not by its folder names or interface count.
+The domain model enforces business rules without depending on use cases or infrastructure.
+The application layer runs use cases, calls the domain model, and owns the contracts for the external effects it needs.
+Both layers use only the standard library and project-owned code allowed by the dependency rules.
+Neither layer depends on third-party libraries, directly or through shared project code.
+Inbound adapters translate external input and call the application's public API.
+Outbound adapters depend on and fulfill application-owned contracts.
+The code that assembles the application can import both the core and concrete adapters to wire them together.
+
+At runtime, a use case can call a database adapter through an outbound port.
+In source code, the adapter depends on the port, not the other way around.
 
 ```text
-# Java
-auction/
-  domain/                   Auction, Bid, rules
-  application/
-    port/in/                PlaceBidUseCase
-    port/out/               LoadAuctionPort, AppendAuctionEventsPort
-    PlaceBidService.java    implements PlaceBidUseCase
-  adapter/
-    in/rest/                AuctionController, PlaceBidRequest, AuctionRestMapper
-    out/persistence/        JdbcAuctionAdapter, AuctionRow, AuctionRowMapper
+# Avoid: the use case depends on PostgreSQL in source code.
+PlaceBid → PostgresAuctionStore
 
-# TypeScript
-src/
-  skill/
-    model.ts
-    in.ports.ts             use case interfaces
-    out.ports.ts            outbound ports
-    use-cases.ts            implements the use case interfaces
-    adapters/
-      fs-skill-store.ts     outbound adapter
-    index.ts                public entry: model types and use case interfaces
-  app/
-    cli/  mcp/              inbound adapters that call several domains
-
-# Python
-ingestion/
-  __init__.py               __all__ lists the use cases and the public types
-  model.py                  plain dataclasses
-  service.py                use cases as public functions that take their outbound ports
-  ports.py                  outbound ports as Protocol types
-  orm.py                    imperative mapping of the dataclasses to tables
-  postgres.py               outbound adapter
+# Prefer: both sides depend on the application-owned contract.
+Source:  HTTP handler → PlaceBid → SaveAuction ← PostgresAuctionStore
+Runtime: HTTP handler → PlaceBid → PostgresAuctionStore
 ```
 
-## Inbound ports
+**Smells:**
 
-In Java and TypeScript, each use case is one interface: `PlaceBidUseCase`, `GetListingUseCase`.
-One service class can implement several use case interfaces.
-Put logic that several use cases share in an injected component, not in a base class.
-In Python, each use case is a public function of the domain package.
-Inbound adapters, such as REST, CLI and MCP handlers, depend on the use case, never on the service class.
+- A use case imports an ORM session or accepts an HTTP request object.
+  The core knows a transport or storage detail.
+- A domain value object inherits from a Pydantic model.
+  Use Pydantic to parse the incoming payload in the adapter and enforce business invariants in a plain domain type.
+- An HTTP handler calls a repository directly and bypasses the use case.
+  Another entry point can now apply different rules for the same operation.
+- An HTTP handler rejects bids below the minimum, but a CLI command can place them.
+  Let the auction enforce the minimum and let each adapter translate the rejection into its own response.
 
-## Outbound ports
+## Enforcing boundaries
 
-The domain whose use cases call an outbound port declares it.
-No other domain imports it.
+Folder names do not enforce layers.
+Map each layer to the modules or packages in the project and fail CI when their dependencies violate the rules.
 
-If a use case must load, save or send data during its work, add an outbound port for that need.
-If the inbound adapter can resolve a value from its own input or environment, such as a file path or the platform, pass the value in.
-Do not add a port for it.
+- **Python:** Import Linter.
+- **TypeScript and JavaScript:** dependency-cruiser.
+- **Java and Kotlin:** ArchUnit checks the compiled JVM classes.
 
-Name an outbound port with a verb, an object and `Port`, after what the use case needs: `LoadToolsPort`, not a `FileStore` with `fileExists` and `writeText`.
-Give two different needs two ports, even when both concern one aggregate: loading an auction and appending its events are two ports.
+The dependency layering and rules for the hexagonal architecture:
 
-## Adapters and mappers
+- **Domain:** Must not import application code, adapters, or any third-party library.
+- **Application:** Must not import inbound adapters, outbound adapters, or any third-party library.
 
-Adapters depend on ports.
-The core never imports an adapter.
-The `app` folder imports an adapter directly from its module to wire it, never through the domain's entry point.
+These two above must be basically pure language code, without any libraries.
 
-In Java, a persistence type is named `*Row` and has one field per stored column.
-A mapper lives in the adapter package that uses it.
-Name it after the aggregate root and the types it maps to: `AuctionRowMapper` for `AuctionRow`, `AuctionRestMapper` for the REST request and response types.
-Name each mapper method after its return type.
+- **Inbound adapters:** Must not import outbound adapters or application internals.
+  Call the public use case API.
+- **Outbound adapters:** Must not import inbound adapters or use case implementations.
+  Depend on the outbound contracts and the types they expose.
+- **Wiring:** The domain, application, and adapters must not import the wiring code.
+  The wiring code can import the application and concrete adapters to assemble them.
 
-In Python, domain types are plain dataclasses.
-`orm.py` maps them to tables with SQLAlchemy imperative mapping, so there are no `*Row` types and no mapper modules.
-An outbound port is a `Protocol` type or a callable passed as a parameter.
-Write adapters as modules or functions, not as class hierarchies.
+Verify that the checks reject both adapter and third-party dependencies from the core, including dependencies introduced through a shared module.
+
+## Ports
+
+An inbound port exposes an application operation to its callers.
+An outbound port describes a capability from the caller's perspective, so the use case depends on the capability rather than on the technology that supplies it.
+
+**Smells:**
+
+- Every use case gets a separate inbound interface with the same signature, even though the interface gives callers no boundary beyond the public use case API.
+- A use case issues raw SQL or strings together filesystem operations to save a bid.
+  Let the use case ask to append a bid to the auction's history and let the adapter decide how to store it.
+- Several use cases depend on one broad port, but each needs a different subset of its operations.
+  Compare their needs rather than counting methods.
+  For example, placing a bid and listing auctions need not share a contract for editing and deleting auction records just because they use the same database.
+- One domain imports another domain's outbound port instead of calling its public API.
+  The caller bypasses the domain that owns the operation.
+- A port exists only to fetch a value the inbound adapter already knows, such as a path from the request.
+  Pass the value as input instead.
+
+### Function-based inbound ports in Python
+
+If inbound ports are module-level functions rather than classes with one Protocol per port, let adapters call the public use case functions directly.
+The public function is the inbound port, so it needs no separate interface just to mirror its signature.
+Pass outbound dependencies as arguments typed against Protocols or callable signatures.
+
+```python
+from collections.abc import Callable
+from typing import Protocol
+
+from auction.domain import Auction, AuctionId, Bid
+
+LoadAuction = Callable[[AuctionId], Auction]
+SaveAuction = Callable[[Auction], None]
+
+
+# Avoid: mirror a module-level use case with a separate inbound Protocol.
+class PlaceBid(Protocol):
+    def __call__(
+        self, auction_id: AuctionId, bid: Bid, *, load: LoadAuction, save: SaveAuction
+    ) -> None: ...
+
+
+# Prefer: call the public function and inject only the outbound capabilities.
+def place_bid(
+    auction_id: AuctionId, bid: Bid, *, load: LoadAuction, save: SaveAuction
+) -> None:
+    auction = load(auction_id)
+    auction.place_bid(bid)
+    save(auction)
+```
 
 ## Transaction boundaries
 
-The use case is the transaction boundary.
-If a write spans two domains, call the other domain's inbound port in the same transaction, or publish a domain event that the other domain handles.
-State the option you chose and the reason in the plan or the pull request description.
+The use case defines which changes must succeed or fail together.
+The adapter handles database-specific transaction mechanics.
+For cross-domain work, distinguish changes that need a shared atomic commit from changes that can happen later through an event.
 
-## Pitfalls
+For example, if every accepted bid must schedule a notification, write the bid and an outbox record in the same transaction.
+An outbox publisher can send the notification after the commit without making delivery part of that transaction.
 
-### Fat port
+**Smells:**
 
-One port collects every operation a domain has.
-
-Signals:
-
-- A port interface with more than four methods.
-- Use cases that call only one method of the port they depend on.
-
-### Infrastructure-shaped port
-
-The port methods mirror disk or network calls instead of what the use case needs.
-
-Signals:
-
-- Port methods such as `fileExists`, `writeText` or `executeQuery`.
-- A use case that runs several port calls in sequence to do one thing.
-
-### Shared outbound port
-
-One domain imports another domain's outbound port.
-
-Signals:
-
-- An import from another domain's `port/out`, `out.ports.ts` or `ports.py`.
-- Ports placed in a shared module that every domain depends on.
-
-### Port for a passed-in value
-
-A port fetches a value that the inbound adapter could resolve from its own input or environment.
-
-Signals:
-
-- A port that returns a path, the platform or an environment value.
-
-### Adapter-to-adapter call
-
-An adapter calls another adapter and bypasses the use case.
-
-Signals:
-
-- An inbound adapter imports an outbound adapter.
-- A REST controller calls a repository class.
-
-### Inbound adapter bound to a service class
-
-The inbound adapter depends on the service class instead of the use case.
-
-Signals:
-
-- A controller or MCP handler has a constructor parameter typed as a service class.
-- No use case interface between the adapter and the logic, in Java or TypeScript.
+- Each repository call commits independently, so a later failure leaves half a use case applied.
+- A use case assumes that publishing an event makes a downstream write part of its transaction.
