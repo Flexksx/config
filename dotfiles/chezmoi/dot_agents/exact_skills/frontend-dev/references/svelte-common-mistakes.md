@@ -37,28 +37,32 @@
 ## $effect to sync linked values
 
 ```svelte
-<script>
-  // bad: two effects trying to sync each other — fragile, order-dependent
-  let celsius = $state(0);
-  let fahrenheit = $state(32);
-  $effect(() => { fahrenheit = (celsius * 9) / 5 + 32; });
-  $effect(() => { celsius = ((fahrenheit - 32) * 5) / 9; });
+<script lang="ts">
+  // Bad: two writable temperatures can disagree even if handlers try to sync them.
+  // let celsius = $state(0);
+  // let fahrenheit = $state(32);
 
-  // good: update both values in the event handler
-  let celsius = $state(0);
-  let fahrenheit = $state(32);
-  function updateFromCelsius(e) {
-    celsius = +e.target.value;
-    fahrenheit = (celsius * 9) / 5 + 32;
-  }
-  function updateFromFahrenheit(e) {
-    fahrenheit = +e.target.value;
-    celsius = ((fahrenheit - 32) * 5) / 9;
+  // Good: store the last edited value and its unit together.
+  type Unit = 'celsius' | 'fahrenheit';
+  let temperature = $state<{ unit: Unit; value: number } | null>({ unit: 'celsius', value: 0 });
+  const celsius = $derived(!temperature ? '' : temperature.unit === 'celsius'
+    ? temperature.value : ((temperature.value - 32) * 5) / 9);
+  const fahrenheit = $derived(!temperature ? '' : temperature.unit === 'fahrenheit'
+    ? temperature.value : (temperature.value * 9) / 5 + 32);
+
+  function updateTemperature(unit: Unit, value: number) {
+    temperature = Number.isFinite(value) ? { unit, value } : null;
   }
 </script>
 
-<input type="number" value={celsius} oninput={updateFromCelsius} />
-<input type="number" value={fahrenheit} oninput={updateFromFahrenheit} />
+<label>
+  Celsius
+  <input type="number" step="any" value={celsius} oninput={(e) => updateTemperature('celsius', e.currentTarget.valueAsNumber)} />
+</label>
+<label>
+  Fahrenheit
+  <input type="number" step="any" value={fahrenheit} oninput={(e) => updateTemperature('fahrenheit', e.currentTarget.valueAsNumber)} />
+</label>
 ```
 
 ## Optional chaining breaks effect dependency tracking
@@ -105,38 +109,21 @@
 ## $effect to sync DOM elements
 
 ```svelte
-<script>
-  // bad: dialog.close() fires the native 'close' event → triggers handler → loop
-  let is_open = $state(false);
-  let dialog_element = $state<HTMLDialogElement>();
-  $effect(() => {
-    if (is_open) dialog_element?.showModal();
-    else dialog_element?.close();
-  });
+<script lang="ts">
+  // Bad: a separate flag can say "open" before the element exists or after Escape closes it.
+  // let isOpen = $state(false);
+
+  // Good: the browser owns the dialog's open state.
+  let dialog: HTMLDialogElement | undefined;
 </script>
-<dialog bind:this={dialog_element} onclose={() => is_open = false}>
 
-<!-- good: use @attach to register the element; call DOM methods directly -->
-```
-
-```ts
-// state.svelte.ts
-class DialogState {
-  dialog: HTMLDialogElement | null = null;
-  is_open = $state(false);
-
-  register = (el: HTMLDialogElement) => {
-    this.dialog = el;
-    return () => { this.dialog = null; };
-  };
-
-  open() { if (!this.dialog?.open) { this.is_open = true; this.dialog?.showModal(); } }
-  close() { this.is_open = false; this.dialog?.close(); }
-}
-```
-
-```svelte
-<dialog {@attach dialog_state.register} onclose={dialog_state.close}>
+<button type="button" onclick={() => dialog?.showModal()}>Open details</button>
+<dialog bind:this={dialog} aria-label="Details">
+  <p>Details</p>
+  <form method="dialog">
+    <button type="submit">Close</button>
+  </form>
+</dialog>
 ```
 
 ## Runes inside functions

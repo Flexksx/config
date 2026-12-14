@@ -37,14 +37,15 @@ Never use `watch` to sync one ref from another when `computed` can express the r
 
 ## watch
 
-Use when you need to react to a specific source and access the previous value, or trigger async work.
+Use when a change to a specific source should trigger an external effect.
+For API reads, use a query keyed by the selected ID instead of keeping a separate response ref.
+Otherwise an earlier response can arrive late and leave the current selection paired with another user's data.
 
 ```typescript
 const userId = ref<string | null>(null);
 
-watch(userId, async (newId, oldId) => {
-  if (newId === null) return;
-  userData.value = await fetchUser(newId);
+watch(userId, (id) => {
+  document.title = id === null ? 'No user selected' : `User ${id}`;
 });
 ```
 
@@ -83,9 +84,9 @@ watchEffect((onCleanup) => {
 
 ```typescript
 // Bad
-const user = ref<User | null>(null);
-const userRole = ref<string | undefined>();
-watch(user, (u) => { userRole.value = u?.role; });
+const watchedUser = ref<User | null>(null);
+const storedRole = ref<string | undefined>();
+watch(watchedUser, (user) => { storedRole.value = user?.role; });
 
 // Good
 const user = ref<User | null>(null);
@@ -96,8 +97,8 @@ const userRole = computed(() => user.value?.role);
 
 ```typescript
 // Bad — watcher modifies the ref it watches
-const count = ref(0);
-watch(count, (val) => { count.value = val + 1; }); // infinite loop
+const watchedCount = ref(0);
+watch(watchedCount, (val) => { watchedCount.value = val + 1; }); // infinite loop
 
 // Good — derive instead
 const count = ref(0);

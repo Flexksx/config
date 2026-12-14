@@ -2,9 +2,10 @@
 name: frontend-dev
 description: >
   Framework-agnostic frontend rules: derive state instead of syncing it, keep effects for external
-  side effects only, and the Vue form of each mistake.
+  side effects only, and layer API resources behind queries and mutations.
   Use when editing `.vue` components, or when a bug smells like duplicated state, a watcher
   writing state, or a computed value that goes stale.
+  Use when organizing API resources or deciding which resource modules UI code may import.
   Use it even for a one-line fix inside a component.
   Do not use for Svelte 5 runes, snippets or SvelteKit routing; use `svelte-dev` instead.
   Do not use for visual design or layout choices.
@@ -28,6 +29,8 @@ Within the module, import from the defining files to avoid circular dependencies
 
 Reactivity means the UI updates automatically when state changes.
 Think of it as a directed graph: state flows one way into derived values, which flow into the UI.
+Derive dependent fields instead of storing combinations that can disagree.
+Keep independent fields separate unless the UI forbids a combination.
 
 **Core principle: derive, don't sync.**
 If a value can be computed from other state, it must be computed — not stored separately and kept in sync via effects.
@@ -52,9 +55,9 @@ state ──► effect ──► other state ──► UI   ← broken chain, ra
 
 ```typescript
 // Bad
-const user = ref<User | null>(null);
-const userRole = ref<string | undefined>();
-watch(user, (u) => { userRole.value = u?.role; });
+const watchedUser = ref<User | null>(null);
+const storedRole = ref<string | undefined>();
+watch(watchedUser, (user) => { storedRole.value = user?.role; });
 
 // Good
 const user = ref<User | null>(null);
@@ -65,9 +68,9 @@ const userRole = computed(() => user.value?.role);
 
 ```typescript
 // Bad
-let user = $state<User | null>(null);
-let userRole = $state<string | undefined>();
-$effect(() => { userRole = user?.role; });
+let watchedUser = $state<User | null>(null);
+let storedRole = $state<string | undefined>();
+$effect(() => { storedRole = watchedUser?.role; });
 
 // Good
 let user = $state<User | null>(null);
@@ -84,8 +87,8 @@ The fix is always the same: identify the single source of truth and derive every
 
 ```typescript
 // Bad — two refs updating each other via watchers
-const count = ref(0);
-watch(count, (val) => { count.value = val + 1; });
+const watchedCount = ref(0);
+watch(watchedCount, (val) => { watchedCount.value = val + 1; });
 
 // Good — one source, one derived value
 const count = ref(0);
@@ -121,155 +124,150 @@ Also, many frontend frameworks benefit from tree shaking, which is also facilita
 
 Typical layers for a frontend application are:
 
-* Endpoint/REST - responsible for fetching and caching data from APIs.
-* Queries/mutations - orchestration, caching, loading states, query invalidation.
+* Endpoints - send HTTP requests and return response data.
+* Queries/mutations - coordinate API calls and manage caching, loading states, and invalidation.
 * Stores/Contexts - responsible for managing complex UI state that spans across multiple components.
 * UI Components - pure View-Model and View UI code.
 
-### API Network Layer - responsible for fetching and caching data from APIs
+### API resource layout and imports
 
-This has to be thin and contain only logic necessary for data fetching.
+Group API resources under a dedicated directory in each UI package.
+Follow the project's naming convention, such as `api/`, `external/`, or `resources/`.
+Give each resource its own named directory, such as `api/reports/` or `resources/orders/`.
 
-Use `axios` or `fetch` for HTTP requests.
+Keep these responsibilities separate within each resource:
 
-The common structure is something like this:
+* `models.ts` or `schemas.ts` defines request and response shapes using TypeScript interfaces, type aliases, or schemas such as Zod for runtime validation.
+* `endpoints.ts` sends requests with Axios or Fetch, validates responses if needed, and returns typed data rather than HTTP client response objects.
+  Keep query caching and invalidation out of this file.
+* `queries.ts` handles reads, query keys, and caching.
+* `mutations.ts` handles writes or other server-side effects and invalidates affected queries.
+* `transforms.ts` contains pure data conversions and never calls endpoints.
+
+Add only the modules the resource needs.
+Use the resource's `index.ts` to explicitly export its public queries, mutations, transforms, and models or schemas.
+Components, stores, and other consumers must use that public API.
+Only the resource's own query and mutation modules may import or call its endpoints.
+Never re-export endpoints from the resource entry point or reach them through a deep import.
+
+If the project uses Dependency Cruiser, add a forbidden dependency rule for imports into `endpoints.ts` from outside the same resource's query and mutation modules.
+Apply the same boundary even without Dependency Cruiser.
+
+### API network layer
+
+For example, keep request and response types separate from HTTP calls in `api/books/`:
 
 ```typescript
-// book.endpoints.ts or BookEndpoints.ts
-import axios from 'axios';
-
-interface CreateBookRequest {
+// models.ts
+export interface CreateBookRequest {
   title: string;
   author: string;
 }
 
-const get = async (id: string) => { // Simple stateless function
-  const response = await axios.get(`/api/books/${id}`);
-  return response.data;
+export interface Book {
+  id: string;
+  title: string;
+  author: string;
 }
-
-const post = async (data: CreateBookRequest) => { // Use DTOs for request objects
-  const response = await axios.post('/api/books', data);
-  return response.data;
-}
-
-export BookEndpoints = { // Export the endpoints as an object
-  get,
-  post,
-};
 ```
-
-Using the endpoints:
 
 ```typescript
-import { BookEndpoints } from './BookEndpoints.ts';
+// endpoints.ts
+import axios from 'axios';
+import type { Book, CreateBookRequest } from './models';
 
-const book = await BookEndpoints.get('123');
-console.log(book.title);
+const get = async (id: string) => {
+  const response = await axios.get<Book>(`/api/books/${id}`);
+  return response.data;
+};
 
-const newBook = await BookEndpoints.post({ title: 'New Book', author: 'John Doe' });
-console.log(newBook.id);
+const post = async (data: CreateBookRequest) => {
+  const response = await axios.post<Book>('/api/books', data);
+  return response.data;
+};
+
+export const BookEndpoints = { get, post };
 ```
 
-### API Resources Management
+### Queries and mutations with TanStack Query
 
-Previously people did different mental gymnastics to facilitate data fetching and abstracting away the API network layer.
-A current modern alternative is Tanstack Query that has ports for different frameworks like React, Vue, Svelte, Angular, etc.
+TanStack Query adds caching, invalidation, and request state above the HTTP layer.
 
-Tanstack gives a comfortable abstraction layer over the API Network Layer that adds caching, invalidation and state management.
-
-Structure of a resource that is managed via Tanstack:
-
-`queryKeys.ts` contains the keys for the queries available.
+When queries and mutations share cache keys, keep them in a private `queryKeys.ts` file.
 
 ```typescript
 // queryKeys.ts
 export const queryKeys = {
-  books: () => ['books'] as const,
+  all: ['books'] as const,
   book: (id: string) => ['books', id] as const,
-  bookComments: (id: string) => ['books', id, 'comments'] as const,
 };
 ```
-
-The query keys are used to identify the queries and are used to invalidate the cache when the data changes.
-
-`queries.ts` - use to read data from a source
 
 ```typescript
 // queries.ts
 import { useQuery } from '@tanstack/vue-query';
 import { type MaybeRefOrGetter, toValue, computed } from 'vue';
-import { BookEndpoints } from './BookEndpoints';
+import { BookEndpoints } from './endpoints';
 import { queryKeys } from './queryKeys';
 
 export const useBook = (bookId: MaybeRefOrGetter<string>) => {
   return useQuery({
     queryKey: computed(() => queryKeys.book(toValue(bookId))),
-    queryFn: () => BookEndpoints.get(toValue(bookId)),
-    enabled: computed(() => !!toValue(bookId))
-  });
-};
-
-export const useBooks = () => {
-  return useQuery({
-    queryKey: queryKeys.books(),
-    queryFn: () => BookEndpoints.getAll(),
-  });
-};
-
-export const useBookComments = (bookId: MaybeRefOrGetter<string>) => {
-  return useQuery({
-    queryKey: computed(() => queryKeys.bookComments(toValue(bookId))),
-    queryFn: () => BookEndpoints.getComments(toValue(bookId)),
-    enabled: computed(() => !!toValue(bookId))
+    queryFn: ({ queryKey: [, id] }) => BookEndpoints.get(id),
   });
 };
 ```
 
-Using that in a real scenario
+Expose the query, mutation, and types through the resource entry point:
+
+```typescript
+// index.ts
+export { useBook } from './queries';
+export { useCreateBook } from './mutations';
+export type { Book, CreateBookRequest } from './models';
+
+// Avoid: this exposes transport to consumers.
+// export { BookEndpoints } from './endpoints';
+```
+
+Import the query from the resource directory and keep its result together so Vue can narrow it as a discriminated union.
+An initial load error has no book; a refetch error can coexist with a previously loaded book.
+Handle those cases separately rather than hiding cached data whenever a request fails.
 
 ```vue
 <script setup lang="ts">
-import { ref } from 'vue';
-import { useBook } from './queries/useBook';
+import { reactive, ref } from 'vue';
+import { useBook } from './api/books';
 
 const bookId = ref('123');
-
-const { 
-  data: book, 
-  isLoading, 
-  isError, 
-  error 
-} = useBook(bookId);
-
-const selectNextBook = () => {
-  bookId.value = (parseInt(bookId.value) + 1).toString();
-};
-
+const bookQuery = reactive(useBook(bookId));
 </script>
 
 <template>
   <main>
-    <div v-if="isLoading">Loading book data...</div>
+    <select v-model="bookId" aria-label="Book">
+      <option value="123">Book 123</option>
+      <option value="124">Book 124</option>
+    </select>
 
-    <div v-else-if="isError">
-      Error: {{ error instanceof Error ? error.message : 'Unknown error' }}
-    </div>
-
-    <article v-else-if="book">
-      <h1>{{ book.title }}</h1>
-      <p>Author: {{ book.author }}</p>
-      <button @click="selectNextBook">Load Next Book</button>
+    <p v-if="bookQuery.isPending">Waiting for book data...</p>
+    <p v-else-if="bookQuery.isLoadingError">{{ bookQuery.error.message }}</p>
+    <article v-else>
+      <h1>{{ bookQuery.data.title }}</h1>
+      <p>Author: {{ bookQuery.data.author }}</p>
+      <p v-if="bookQuery.isRefetchError">Refresh failed: {{ bookQuery.error.message }}</p>
     </article>
   </main>
 </template>
 ```
 
-`mutations.ts` - use for CUD operations or performing server-side effects.
+The mutation calls the endpoint and invalidates queries under the resource's cache key prefix.
 
 ```typescript
+// mutations.ts
 import { useMutation, useQueryClient } from '@tanstack/vue-query';
-import { BookEndpoints } from './BookEndpoints';
+import { BookEndpoints } from './endpoints';
+import type { CreateBookRequest } from './models';
 import { queryKeys } from './queryKeys';
 
 export const useCreateBook = () => {
@@ -278,28 +276,31 @@ export const useCreateBook = () => {
   return useMutation({
     mutationFn: (newBook: CreateBookRequest) => BookEndpoints.post(newBook),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.books() });
+      return queryClient.invalidateQueries({ queryKey: queryKeys.all });
     },
   });
 };
 ```
 
-Using in a component:
+Import the mutation from the same resource entry point and branch on its status.
+Disable submission while pending and also guard the submit handler, since disabled controls do not constrain every caller.
 
 ```vue
 <script setup lang="ts">
 import { reactive } from 'vue';
-import { useCreateBook } from './mutations';
+import { useCreateBook } from './api/books';
 
 const form = reactive({
   title: '',
   author: ''
 });
 
-const { mutate, isPending, isError, error } = useCreateBook();
+const creation = reactive(useCreateBook());
 
 const handleSubmit = () => {
-  mutate(form, {
+  if (creation.status === 'pending') return;
+
+  creation.mutate({ ...form }, {
     onSuccess: () => {
       form.title = '';
       form.author = '';
@@ -311,14 +312,16 @@ const handleSubmit = () => {
 
 <template>
   <form @submit.prevent="handleSubmit">
-    <input v-model="form.title" placeholder="Title" :disabled="isPending" />
-    <input v-model="form.author" placeholder="Author" :disabled="isPending" />
+    <fieldset :disabled="creation.status === 'pending'">
+      <input v-model="form.title" placeholder="Title" />
+      <input v-model="form.author" placeholder="Author" />
 
-    <button type="submit" :disabled="isPending">
-      {{ isPending ? 'Saving...' : 'Create Book' }}
-    </button>
+      <button type="submit">
+        {{ creation.status === 'pending' ? 'Saving...' : 'Create Book' }}
+      </button>
+    </fieldset>
 
-    <p v-if="isError" class="error">{{ error.message }}</p>
+    <p v-if="creation.status === 'error'" class="error">{{ creation.error.message }}</p>
   </form>
 </template>
 ```
@@ -343,12 +346,13 @@ const handleSubmit = () => {
 Do not mirror TanStack Query data into local `ref` or `$state` variables.
 Access the data object directly from the hook to maintain a single source of truth.
 
-**Use standardized error/loading states**
-Every component using `useQuery` or `useMutation` must explicitly handle `isLoading/isPending` and `isError` states in the template.
+**Handle pending and error cases explicitly.**
+Reuse the library's result union rather than copying its flags, data, and errors into separate state.
+If the UI needs a different state model, derive it from the library result and put each payload on its corresponding variant.
 
 **TypeScript Strictness**
-All mutation payloads and query return types must be interfaced.
-Use `zod` or similar for runtime validation if the API Network Layer is thin.
+Type all mutation payloads and query results with the resource's models or schemas.
+Use Zod or another runtime schema when you need to validate the response; TypeScript types alone cannot validate HTTP data.
 
 ### Frontend Domain Layer
 
@@ -373,13 +377,15 @@ Example:
 ```typescript
 // Just write a simple function in a separate file or module
 
-// lib/api/bookings/utils.ts
+// api/bookings/transforms.ts
+type Booking = { firstName: string; lastName: string };
+
 const getDisplayName = (booking: Booking) => {
   return `${booking.firstName} ${booking.lastName}`;
 };
 
 // Having a class for simple methods is expensive maintenance
-class Booking{
+class BookingDisplay {
   constructor(private firstName: string, private lastName: string){}
 
   public getFirstName() {
@@ -405,10 +411,11 @@ In Svelte 5 and Vue 3, classes allow you to group related $state or ref properti
 This is particularly powerful when passed through Context to avoid prop-drilling.
 
 ```typescript
-//BookSelectionStore.ts
+// BookSelectionStore.ts
+import { SvelteSet } from 'svelte/reactivity';
+
 export class BookSelectionStore {
-  // Encapsulated state
-  #selectedIds = $state(new Set<string>());
+  readonly #selectedIds = new SvelteSet<string>();
 
   // Derived state
   get count() {
@@ -430,17 +437,20 @@ export class BookSelectionStore {
 }
 ```
 
-Also it is highly recommended to wrap these in custom hooks to provide type safety and avoid magic strings
+In Svelte, use a typed context pair.
+The provider supplies a store instance, and a consumer outside the provider fails explicitly instead of receiving an absent store typed as present.
 
 ```typescript
-const KEY = Symbol('BookStore');
-export const useBookStore = () => getContext<BookSelectionStore>(KEY);
-export const setBookStore = () => setContext(KEY, new BookSelectionStore());
+import { createContext } from 'svelte';
+import type { BookSelectionStore } from './BookSelectionStore';
+
+export const [useBookStore, setBookStore] = createContext<BookSelectionStore>();
 ```
 
 * Use private `#field`s for state and expose only necessary getters and setters
 * CRITICALLY forbidden to use `onMount` or `onDestroy` inside class logic
-* These classes should be instantiated once and shared via `setContext/getContext` (Svelte) or `provide/inject` (Vue)
+* Instantiate the store once per provider and share it via `createContext` (Svelte) or `provide/inject` (Vue).
+  With Vue, check for a missing provider at the injection boundary.
 
 ---
 
@@ -451,4 +461,3 @@ Use these references for framework-specific examples and documentation:
 * [Svelte reactivity examples](references/svelte-reactivity-examples.md) — runes decision matrix, `$state`, `$derived`, `$derived` reassignment behavior, `$effect`, `$effect.pre`, `$state.raw` vs `$state` performance guidance, anti-patterns
 * [Svelte common mistakes](references/svelte-common-mistakes.md) — top 10 Svelte 5 anti-patterns with wrong/right examples: `$effect` for derived state, effects instead of event handlers, syncing linked values via effects, optional chaining breaking dependency tracking, infinite loops, DOM sync with `@attach`, runes inside functions, deep reactivity behavior, TypeScript prop typing mistakes
 * [Vue reactivity examples](references/vue-reactivity-examples.md) — `ref`, `computed`, `watch`, `watchEffect`, anti-patterns
-* [Tanstack Docs Index Page](references/tanstack-docs.md) - The index of tanstack query documentation with URL to see the latest docs
