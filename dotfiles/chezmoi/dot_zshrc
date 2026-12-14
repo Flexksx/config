@@ -76,6 +76,7 @@ alias lg='lazygit'
 alias y='yazi'
 alias g='git'
 alias z='zellij'
+alias zellij045='"$HOME/.local/state/nix/profiles/profile-694-link/bin/zellij"'
 
 # zsh-syntax-highlighting must be sourced last.
 if [[ -f "$HOME/.config/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh" ]]; then
