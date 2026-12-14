@@ -75,7 +75,7 @@ in {
       zoxide
       atuin
       neovim
-      zellij
+      pkgs-unstable.zellij
     ];
 
     home.sessionVariables = {
