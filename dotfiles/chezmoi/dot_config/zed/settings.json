@@ -88,7 +88,6 @@
     "java": true,
     "biome": true,
     "just": true,
-    "oxlint": true,
-    "oxfmt": true
+    "oxc": true
   }
 }
