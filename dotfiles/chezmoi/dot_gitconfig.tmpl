@@ -15,6 +15,7 @@
     discard = restore
     fixup = "!git log -n 15 --oneline | fzf | cut -d' ' -f1 | xargs -r git commit --fixup"
     wipe = "!git reset --hard HEAD && git clean -df"
+    nopush = "!f() { git remote set-url --push \"${1:-origin}\" no_push; }; f"
 
 [core]
     pager = delta
