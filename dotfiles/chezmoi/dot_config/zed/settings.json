@@ -87,6 +87,8 @@
     "gruvbox-material-mix": true,
     "java": true,
     "biome": true,
-    "just":true
+    "just": true,
+    "oxlint": true,
+    "oxfmt": true
   }
 }
