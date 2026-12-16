@@ -63,22 +63,24 @@ hl.config({
 	general = {
 		gaps_in = 6,
 		gaps_out = 12,
-		border_size = 0,
+		border_size = 1,
 		col = {
-			active_border = colors.col_active_border,
-			inactive_border = colors.col_inactive_border,
+			active_border = colors.window_border_active,
+			inactive_border = colors.window_border_inactive,
 		},
 		resize_on_border = true,
 		hover_icon_on_border = true,
 		allow_tearing = false,
 	},
 	decoration = {
-		rounding = 8,
+		rounding = 10,
 		shadow = {
 			enabled = true,
-			range = 30,
-			render_power = 4,
+			range = 28,
+			render_power = 2,
+			offset = "0 4",
 			color = colors.shadow_color,
+			color_inactive = "rgba(00000028)",
 		},
 		blur = {
 			enabled = true,

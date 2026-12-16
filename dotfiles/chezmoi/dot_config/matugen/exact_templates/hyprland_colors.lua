@@ -53,4 +53,6 @@ return {
 
 	col_active_border = "rgba({{colors.tertiary.default.hex_stripped}}aa)",
 	col_inactive_border = "rgba({{colors.primary.default.hex_stripped}}66)",
+	window_border_active = "rgba({{colors.on_surface.default.hex_stripped}}38)",
+	window_border_inactive = "rgba({{colors.on_surface.default.hex_stripped}}18)",
 }

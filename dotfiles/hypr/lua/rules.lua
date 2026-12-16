@@ -19,6 +19,7 @@ local window_rules = {
 	{ match = { class = "^(org\\.pulseaudio\\.pavucontrol)$" }, float = true },
 	{ match = { class = "^jetbrains-", float = true }, no_initial_focus = true },
 	{ match = { class = "^jetbrains-", float = true, title = "^$" }, stay_focused = true },
+	{ match = { float = true }, border_size = 0 },
 }
 
 local function apply_rules(rules, fn)
