@@ -1,11 +1,10 @@
 [bar.default]
 capsule = false
-start = ["control-center", "sysmon", "wallpaper", "media"]
-center = ["active_window", "workspaces", "clock"]
+start = ["control-center", "sysmon", "active_window", "workspaces"]
+center = ["clock"]
 end = [
   "tray",
   "notifications",
-  "volume",
   "brightness",
   "bluetooth",
   "battery",
@@ -17,4 +16,4 @@ radius_bottom_left = 32
 radius_bottom_right = 32
 radius_top_left = 0
 radius_top_right = 0
-margin_ends = "40%"
+margin_ends = "20%"
