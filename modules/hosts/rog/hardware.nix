@@ -11,7 +11,7 @@
     boot.kernelModules = [
       "kvm-amd"
       "asus-armoury"
-      "hid-asus-rog"
+      "ntsync"
     ];
 
     fileSystems."/" = {

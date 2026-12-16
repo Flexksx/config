@@ -1,6 +1,9 @@
 {
   "semantic_tokens": "combined",
   "base_keymap": "Zed",
+  "title_bar": {
+    "show": "never"
+  },
   "ui_font_weight": 400.0,
   "ui_font_size": 15.0,
   "buffer_line_height": "comfortable",

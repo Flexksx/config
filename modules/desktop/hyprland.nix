@@ -62,7 +62,6 @@ in {
     ];
 
     home.sessionVariables = {
-      ELECTRON_OZONE_PLATFORM_HINT = "auto";
       NIXOS_OZONE_WL = "1";
       SSH_AUTH_SOCK = "$XDG_RUNTIME_DIR/gcr/ssh";
       TERMINAL = "ghostty";
