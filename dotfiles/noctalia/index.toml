@@ -1,0 +1,5 @@
+[include]
+files = [
+  "~/config/dotfiles/noctalia/bars.toml",
+  "~/config/dotfiles/noctalia/desktop_widgets.toml",
+]

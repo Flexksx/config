@@ -1,5 +1,6 @@
 [bar.default]
 capsule = false
+start = ["control-center", "sysmon", "wallpaper", "media"]
 center = ["active_window", "workspaces", "clock"]
 end = [
   "tray",
@@ -11,10 +12,9 @@ end = [
   "theme_mode",
   "session",
 ]
-margin_ends = 0
 position = "top"
-radius_bottom_left = 0
-radius_bottom_right = 0
+radius_bottom_left = 32
+radius_bottom_right = 32
 radius_top_left = 0
 radius_top_right = 0
-start = ["control-center", "sysmon", "wallpaper", "media"]
+margin_ends = "40%"
