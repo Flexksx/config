@@ -12,8 +12,4 @@ end = [
   "session",
 ]
 position = "top"
-radius_bottom_left = 32
-radius_bottom_right = 32
-radius_top_left = 0
-radius_top_right = 0
 margin_ends = "20%"
