@@ -1,9 +1,5 @@
 {
   "code_lens": "on",
-  "inlay_hints": {
-    "show_background": false,
-    "enabled": true
-  },
   "show_whitespaces": "selection",
   "format_on_save": "modifications",
   "vim": {
