@@ -183,7 +183,7 @@ PanelWindow {
     MouseArea {
         id: strip
 
-        acceptedButtons: Qt.LeftButton | Qt.MiddleButton | Qt.RightButton
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
         x: shelf.x
         y: shelf.y - window.lift
         width: shelf.width
@@ -198,9 +198,7 @@ PanelWindow {
         onClicked: mouse => {
             window.menuOpen = false;
             if (window.pointedIndex >= 0) {
-                if (mouse.button === Qt.MiddleButton)
-                    viewModel.toggleScratchpad(viewModel.pointed);
-                else if (mouse.button === Qt.RightButton)
+                if (mouse.button === Qt.RightButton)
                     window.menuOpen = true;
                 else
                     viewModel.focus(viewModel.pointed);

@@ -27,3 +27,7 @@ end = [
   "theme_mode",
   "control-center",
 ]
+
+[widget.workspaces]
+font_family = "JetBrainsMono Nerd Font Propo"
+max_label_chars = 1

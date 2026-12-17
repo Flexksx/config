@@ -44,10 +44,6 @@
       url = "github:VirtCode/hypr-dynamic-cursors";
       inputs.hyprland.follows = "hyprland";
     };
-    hyprland-plugins = {
-      url = "github:hyprwm/hyprland-plugins/v0.57.0";
-      inputs.hyprland.follows = "hyprland";
-    };
 
     noctaliav5.url = "github:noctalia-dev/noctalia";
     mcmojave-hyprcursor.url = "github:libadoxon/mcmojave-hyprcursor";

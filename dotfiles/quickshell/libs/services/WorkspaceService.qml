@@ -7,15 +7,16 @@ import Quickshell.Hyprland
 Singleton {
     readonly property string specialPrefix: "special:"
     readonly property var windows: Hyprland.toplevels.values.filter(toplevel => toplevel.workspace !== null)
-    readonly property string focusedWorkspace: Hyprland.focusedWorkspace?.name ?? ""
+    readonly property string focusedWorkspace: Hyprland.focusedWorkspace?.address ?? ""
     readonly property var focusedMonitor: Hyprland.focusedMonitor
 
     function workspaceOf(window) {
-        return window.workspace.name;
+        return window.workspace.address;
     }
 
     function displayName(workspace) {
-        return workspace.replace(specialPrefix, "");
+        const name = Hyprland.workspaces.values.find(candidate => candidate.address === workspace)?.name ?? workspace;
+        return name.replace(specialPrefix, "");
     }
 
     function isSpecial(workspace) {
@@ -23,7 +24,7 @@ Singleton {
     }
 
     function workspacesOn(monitor) {
-        return Hyprland.workspaces.values.filter(workspace => workspace.monitor === monitor && !isSpecial(workspace.name)).sort((first, second) => first.id - second.id);
+        return Hyprland.workspaces.values.filter(workspace => workspace.monitor === monitor && !isSpecial(workspace.address)).sort((first, second) => first.id - second.id);
     }
 
     function specialWorkspaces() {

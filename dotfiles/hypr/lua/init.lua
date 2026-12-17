@@ -5,11 +5,6 @@ if dynamicCursors then
 	hl.plugin.load(dynamicCursors)
 end
 
-local hyprbars = os.getenv("HYPRBARS_PLUGIN")
-if hyprbars then
-	hl.plugin.load(hyprbars)
-end
-
 hl.on("hyprland.start", function()
 	hl.exec_cmd(
 		"dbus-update-activation-environment --systemd DISPLAY HYPRLAND_INSTANCE_SIGNATURE WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE"

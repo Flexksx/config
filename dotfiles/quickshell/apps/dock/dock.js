@@ -1,18 +1,8 @@
 .pragma library
 
 const unrankedOrder = 500;
-const scratchpadOrder = 1000;
-
-const scratchpadAt = (scratchpads, workspace) => scratchpads.find(scratchpad => scratchpad.workspace === workspace) ?? null;
-
-const orderOf = (scratchpads, workspace) => {
-    const index = scratchpads.findIndex(scratchpad => scratchpad.workspace === workspace);
-    if (index >= 0)
-        return scratchpadOrder + index;
-    return Number(workspace) || unrankedOrder;
-};
-
-const bays = (workspaces, scratchpads) => [...new Set(workspaces)].sort((first, second) => orderOf(scratchpads, first) - orderOf(scratchpads, second));
+const orderOf = workspace => Number(workspace) || unrankedOrder;
+const bays = workspaces => [...new Set(workspaces)].sort((first, second) => orderOf(first) - orderOf(second));
 
 const unreadIn = title => Number(title.match(/\((\d+)\)\s*$/)?.[1] ?? 0);
 

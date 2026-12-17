@@ -1,6 +1,8 @@
 local home = os.getenv("HOME")
 local mod = "SUPER"
 local terminal = "ghostty"
+local dropdown_class = "com.mitchellh.ghostty.dropdown"
+local dropdown_match = "^" .. dropdown_class:gsub("%.", "\\.") .. "$"
 local fileManager = "nautilus"
 local browser = "zen-beta"
 local editor = "zeditor"
@@ -89,6 +91,22 @@ hl.bind(mod .. " + XF86AudioLowerVolume", hl.dsp.exec_cmd("wlrctl pointer scroll
 
 hl.bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 
+hl.window_rule({
+	match = { initial_class = dropdown_match },
+	float = true,
+	size = "monitor_w*0.65 monitor_h*0.36",
+	move = "monitor_w*0.175 48",
+	border_size = 1,
+})
+
+bind_mod("SHIFT + RETURN", function()
+	local window = hl.get_window("initialclass:" .. dropdown_match)
+	if window then
+		hl.dispatch(hl.dsp.window.close({ window = window }))
+		return
+	end
+	hl.exec_cmd(terminal .. " --class=" .. dropdown_class .. " --gtk-single-instance=false --window-decoration=none")
+end)
 bind_mod("C", hl.dsp.window.close())
 bind_mod("V", hl.dsp.window.float({ action = "toggle" }))
 

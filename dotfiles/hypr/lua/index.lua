@@ -10,7 +10,7 @@ dofile(d .. "rules.lua")
 dofile(d .. "startup.lua")
 dofile(d .. "binds.lua")
 dofile(d .. "binds_noctalia.lua")
-dofile(d .. "scratchpads.lua")
+dofile(d .. "workspaces.lua")
 
 dofile(d .. "monitors.lua")
 
