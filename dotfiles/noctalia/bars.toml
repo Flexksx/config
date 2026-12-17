@@ -15,7 +15,7 @@ radius_bottom_right = 32
 compositor_blur = true
 
 # Widgets
-start = ["sysmon", "workspaces", "wallpaper"]
+start = ["sysmon", "workspaces"]
 center = ["clock"]
 end = [
   "tray",
