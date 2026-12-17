@@ -26,8 +26,7 @@
       description = "ROG Control Center";
       wantedBy = ["graphical-session.target"];
       partOf = ["graphical-session.target"];
-      after = ["graphical-session.target" "swaync.service"];
-      requires = ["swaync.service"];
+      after = ["graphical-session.target"];
       serviceConfig = {
         ExecStartPre = "${rogControlCenterStartup}/bin/rog-control-center-startup";
         ExecStart = "${asusctl}/bin/rog-control-center";

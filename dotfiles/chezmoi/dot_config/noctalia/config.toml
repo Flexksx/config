@@ -57,7 +57,7 @@ temperature_night = 4000
 
 [notification]
 background_opacity = 0.97
-enable_daemon = false
+enable_daemon = true
 layer = "top"
 offset_x = 20
 offset_y = 8
