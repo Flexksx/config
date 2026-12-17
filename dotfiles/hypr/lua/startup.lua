@@ -1,5 +1,4 @@
 hl.on("hyprland.start", function()
-	hl.exec_cmd("blueman-applet")
 	hl.exec_cmd("nm-applet")
 	hl.exec_cmd("kdeconnect-indicator")
 	hl.exec_cmd("openrgb --client localhost:6742 --startminimized")

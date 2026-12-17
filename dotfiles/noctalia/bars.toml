@@ -1,15 +1,29 @@
 [bar.default]
 capsule = false
-start = ["control-center", "sysmon", "active_window", "workspaces"]
+# Position
+position = "top"
+reserve_space = true
+layer = "top"
+
+# Styling
+margin_ends = "25%"
+radius_top_left = 32
+radius_top_right = 32
+radius_bottom_left = 32
+radius_bottom_right = 32
+
+compositor_blur = true
+
+# Widgets
+start = ["sysmon", "workspaces"]
 center = ["clock"]
 end = [
   "tray",
   "notifications",
   "brightness",
+  "caffeine",
   "bluetooth",
   "battery",
   "theme_mode",
-  "session",
+  "control-center",
 ]
-position = "top"
-margin_ends = "20%"

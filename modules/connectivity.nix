@@ -25,8 +25,6 @@
       };
     };
 
-    services.blueman.enable = true;
-
     networking.firewall = rec {
       allowedTCPPortRanges = [
         {
