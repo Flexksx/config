@@ -2,4 +2,5 @@
 files = [
   "~/config/dotfiles/noctalia/bars.toml",
   "~/config/dotfiles/noctalia/desktop_widgets.toml",
+  "~/config/dotfiles/noctalia/notifications.toml",
 ]
