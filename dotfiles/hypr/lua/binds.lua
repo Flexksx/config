@@ -64,7 +64,7 @@ for _, bind in ipairs(key_commands) do
 end
 
 local mod_key_commands = {
-	{ "SPACE", "vicinae toggle" },
+	{ "SPACE", "vicinae cmd launch system:browse-apps" },
 	{ "RETURN", terminal },
 	{ "E", fileManager },
 	{ "B", browser },

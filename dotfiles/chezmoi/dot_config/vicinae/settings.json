@@ -1,11 +1,20 @@
 {
   "$schema": "https://vicinae.com/schemas/config.json",
+  "font": {
+    "normal": {
+      "family": "IBM Plex Sans"
+    }
+  },
   "global_shortcuts": {
     "toggle": "alt+SPACE"
   },
   "theme": {
+    "light": {
+      "icon_theme": "Papirus"
+    },
     "dark": {
-      "name": "matugen"
+      "name": "matugen",
+      "icon_theme": "Papirus-Dark"
     }
   },
   "tray": {
