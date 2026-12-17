@@ -1,5 +1,4 @@
 hl.on("hyprland.start", function()
-	hl.exec_cmd("nm-applet")
 	hl.exec_cmd("kdeconnect-indicator")
 	hl.exec_cmd("noctalia")
 	hl.exec_cmd("vicinae server")

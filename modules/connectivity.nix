@@ -37,10 +37,7 @@
       allowedUDPPorts = [5353];
     };
 
-    programs.nm-applet.enable = true;
-
     environment.systemPackages = with pkgs; [
-      networkmanagerapplet
       wireguard-tools
     ];
   };
