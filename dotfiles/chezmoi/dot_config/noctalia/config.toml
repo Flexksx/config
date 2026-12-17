@@ -50,7 +50,7 @@ address = "Chisinau, Moldova"
 enabled = true
 
 [nightlight]
-enabled = false
+enabled = true
 force = false
 temperature_day = 6500
 temperature_night = 4000
@@ -70,7 +70,7 @@ clipboard_enabled = true
 clipboard_history_max_entries = 100
 date_format = "%A, %x"
 font_family = "IBM Plex Sans"
-polkit_agent = true
+polkit_agent = false
 settings_show_advanced = false
 time_format = "{:%H:%M}"
 

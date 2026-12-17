@@ -6,8 +6,6 @@
     lockTimeout = 900;
     suspendTimeout = 1800;
   in {
-    services.hyprsunset.enable = true;
-
     services.hypridle = {
       enable = true;
       package = pkgs.hypridle;
