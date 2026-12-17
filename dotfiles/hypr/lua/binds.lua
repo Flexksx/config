@@ -3,6 +3,7 @@ local mod = "SUPER"
 local terminal = "ghostty"
 local dropdown_class = "com.mitchellh.ghostty.dropdown"
 local dropdown_match = "^" .. dropdown_class:gsub("%.", "\\.") .. "$"
+local hidden_terminal = "special:terminal"
 local fileManager = "nautilus"
 local browser = "zen-beta"
 local editor = "zeditor"
@@ -101,11 +102,20 @@ hl.window_rule({
 
 bind_mod("SHIFT + RETURN", function()
 	local window = hl.get_window("initialclass:" .. dropdown_match)
-	if window then
-		hl.dispatch(hl.dsp.window.close({ window = window }))
+	if not window then
+		hl.exec_cmd(
+			terminal .. " --class=" .. dropdown_class .. " --gtk-single-instance=false --window-decoration=none"
+		)
 		return
 	end
-	hl.exec_cmd(terminal .. " --class=" .. dropdown_class .. " --gtk-single-instance=false --window-decoration=none")
+	if window.workspace and window.workspace.visible then
+		hl.dispatch(hl.dsp.window.move({ window = window, workspace = hidden_terminal, follow = false }))
+		return
+	end
+	local workspace = hl.get_active_workspace()
+	if workspace then
+		hl.dispatch(hl.dsp.window.move({ window = window, workspace = workspace, follow = true }))
+	end
 end)
 bind_mod("C", hl.dsp.window.close())
 bind_mod("V", hl.dsp.window.float({ action = "toggle" }))
