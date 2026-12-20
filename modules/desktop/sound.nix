@@ -15,7 +15,6 @@
       enable = true;
       pulse.enable = true;
       alsa.enable = true;
-      jack.enable = true;
       extraConfig.jack."10-low-latency" = {
         "jack.properties"."node.latency" = "256/48000";
       };
@@ -29,7 +28,22 @@
     ];
   };
 
-  flake.modules.homeManager.sound = {pkgs, ...}: {
+  flake.modules.homeManager.sound = {
+    lib,
+    pkgs,
+    ...
+  }: let
+    guitarixWithPipewire = pkgs.symlinkJoin {
+      name = "guitarix-with-pipewire";
+      paths = [pkgs.guitarix];
+      nativeBuildInputs = [pkgs.makeWrapper];
+      postBuild = ''
+        rm "$out/bin/guitarix"
+        makeWrapper ${lib.getExe' pkgs.pipewire.jack "pw-jack"} "$out/bin/guitarix" \
+          --add-flag ${lib.getExe pkgs.guitarix}
+      '';
+    };
+  in {
     home.packages = with pkgs; [
       ncmpcpp
       ncspot
@@ -37,7 +51,7 @@
       spotify
       resonance
       easyeffects
-      guitarix
+      guitarixWithPipewire
     ];
   };
 }
