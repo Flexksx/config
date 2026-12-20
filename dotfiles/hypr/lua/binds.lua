@@ -17,28 +17,6 @@ end
 
 local wallpaperPicker = quickshell_toggle("wallpaper")
 
-hl.gesture({
-	fingers = 4,
-	direction = "pinchout",
-	action = function()
-		hl.plugin.hymission.toggle("onlycurrentworkspace")
-	end,
-})
-hl.gesture({
-	fingers = 4,
-	direction = "pinchin",
-	action = function()
-		hl.plugin.hymission.close()
-	end,
-})
-hl.gesture({
-	fingers = 4,
-	direction = "up",
-	action = function()
-		hl.plugin.hymission.toggle("onlycurrentworkspace")
-	end,
-})
-
 local function bind_mod(key, action, opts)
 	hl.bind(mod .. " + " .. key, action, opts)
 end
@@ -82,10 +60,6 @@ local mod_key_commands = {
 for _, bind in ipairs(mod_key_commands) do
 	bind_mod_exec(bind[1], bind[2])
 end
-
-bind_mod("TAB", function()
-	hl.plugin.hymission.toggle("onlycurrentworkspace")
-end)
 
 hl.bind(mod .. " + XF86AudioRaiseVolume", hl.dsp.exec_cmd("wlrctl pointer scroll 0 -3"), { ["repeat"] = true })
 hl.bind(mod .. " + XF86AudioLowerVolume", hl.dsp.exec_cmd("wlrctl pointer scroll 0 3"), { ["repeat"] = true })

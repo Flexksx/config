@@ -49,7 +49,6 @@ in {
 
     environment.sessionVariables = {
       NIXOS_OZONE_WL = "1";
-      HYMISSION_PLUGIN = "${inputPackages.hymission.hymission}/lib/libhymission.so";
       HYPR_DYNAMIC_CURSORS_PLUGIN = "${inputPackages.hypr-dynamic-cursors.default}/lib/libhypr-dynamic-cursors.so";
     };
   };

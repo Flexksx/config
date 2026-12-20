@@ -1,5 +1,5 @@
-local comms = "name:comms"
-local music = "name:music"
+local comms = "11"
+local music = "12"
 
 hl.workspace_rule({ workspace = comms, persistent = true, default_name = "\u{f075} Comms" })
 hl.window_rule({

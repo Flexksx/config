@@ -1,5 +1,3 @@
-hl.plugin.load(os.getenv("HYMISSION_PLUGIN"))
-
 local dynamicCursors = os.getenv("HYPR_DYNAMIC_CURSORS_PLUGIN")
 if dynamicCursors then
 	hl.plugin.load(dynamicCursors)

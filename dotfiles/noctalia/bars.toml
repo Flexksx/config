@@ -30,4 +30,5 @@ end = [
 
 [widget.workspaces]
 font_family = "JetBrainsMono Nerd Font Propo"
+label_source = "name"
 max_label_chars = 1

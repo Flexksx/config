@@ -36,10 +36,6 @@
     yazi.url = "github:sxyazi/yazi";
 
     hyprland.url = "github:hyprwm/Hyprland/v0.57.2";
-    hymission = {
-      url = "github:gfhdhytghd/hymission";
-      inputs.hyprland.follows = "hyprland";
-    };
     hypr-dynamic-cursors = {
       url = "github:VirtCode/hypr-dynamic-cursors";
       inputs.hyprland.follows = "hyprland";

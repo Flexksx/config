@@ -18,7 +18,6 @@ end
 local noctalia_binds = {
 	{ "I", ipc("sessionMenu toggle", "panel-toggle session") },
 	{ "M", ipc("lockScreen lock", "session lock") },
-	{ "grave", ipc("plugin:workspace-overview toggle", nil) },
 }
 for _, bind in ipairs(noctalia_binds) do
 	bind_mod_exec(bind[1], bind[2])
