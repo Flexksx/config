@@ -1,11 +1,5 @@
 {...}: {
-  flake.modules.homeManager.theming = {
-    pkgs,
-    config,
-    lib,
-    ...
-  }: let
-    qtColors = "qt_matugen.conf";
+  flake.modules.homeManager.theming = {pkgs, ...}: let
     themeScriptPath = ../../dotfiles/scripts/themes/theme.sh;
   in {
     dconf.settings."org/gnome/desktop/interface" = {
@@ -17,23 +11,6 @@
     qt = {
       enable = true;
       platformTheme.name = "xdgdesktopportal";
-      style.name = "kvantum";
-    };
-
-    xdg.configFile."qt5ct/qt5ct.conf".text = lib.generators.toINI {} {
-      Appearance = {
-        icon_theme = "Papirus-Dark";
-        custom_palette = true;
-        color_scheme_path = "${config.home.homeDirectory}/.config/qt5ct/colors/${qtColors}";
-      };
-    };
-
-    xdg.configFile."qt6ct/qt6ct.conf".text = lib.generators.toINI {} {
-      Appearance = {
-        icon_theme = "Papirus-Dark";
-        custom_palette = true;
-        color_scheme_path = "${config.home.homeDirectory}/.config/qt6ct/colors/${qtColors}";
-      };
     };
 
     # Dark/light mode
@@ -60,13 +37,11 @@
       dconf
       gsettings-desktop-schemas
       # Qt tooling
-      libsForQt5.qt5ct
-      kdePackages.qt6ct
-      kdePackages.qtstyleplugin-kvantum
       kdePackages.qtdeclarative
       kdePackages.qtbase
       qt6.qtimageformats
       qt6.qtsvg
+      # Vicinae icons
       papirus-icon-theme
       # Darkman portal
       xdg-desktop-portal-gtk

@@ -89,8 +89,9 @@ wallpaper_scheme = "m3-content"
 
 [theme.templates]
 builtin_ids = []
-community_ids = ["pi-agent", "papirus-icons"]
+community_ids = []
 enable_builtin_templates = false
+enable_community_templates = false
 
 [wallpaper]
 directory = "~/config/backgrounds"

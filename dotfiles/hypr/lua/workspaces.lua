@@ -19,3 +19,7 @@ hl.window_rule({ match = { initial_class = "^spotify$" }, workspace = music .. "
 
 hl.bind("SUPER + P", hl.dsp.focus({ workspace = music }))
 hl.bind("SUPER + SHIFT + P", hl.dsp.window.move({ workspace = music, follow = false }))
+
+hl.on("hyprland.start", function()
+	hl.exec_cmd("spotify", { workspace = music .. " silent" })
+end)
