@@ -1,3 +1,4 @@
+.config/yazi/theme.toml
 .pi/agent/extensions/header/index.ts
 .pi/agent/extensions/skills-inline/index.ts
 .pi/agent/extensions/skills-inline/picker.ts
