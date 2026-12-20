@@ -8,29 +8,9 @@
     qtColors = "qt_matugen.conf";
     themeScriptPath = ../../dotfiles/scripts/themes/theme.sh;
   in {
-    # GTK
-    gtk = {
-      enable = true;
-      theme = {
-        package = pkgs.adw-gtk3;
-        name = "adw-gtk3";
-      };
-      iconTheme = {
-        package = pkgs.papirus-icon-theme;
-        name = "Papirus";
-      };
-      gtk3 = {
-        extraCss = ''
-          @import url("matugen.css");
-        '';
-        theme = config.gtk.theme;
-      };
-      gtk4 = {
-        extraCss = ''
-          @import url("matugen.css");
-        '';
-        theme = config.gtk.theme;
-      };
+    dconf.settings."org/gnome/desktop/interface" = {
+      gtk-theme = "Adwaita";
+      icon-theme = "Adwaita";
     };
 
     # Qt
@@ -63,17 +43,11 @@
         lat = 47.0;
         lng = 28.8;
       };
-      darkModeScripts.gtk-theme = ''
+      darkModeScripts.color-scheme = ''
         ${pkgs.dconf}/bin/dconf write /org/gnome/desktop/interface/color-scheme "'prefer-dark'"
-        ${pkgs.dconf}/bin/dconf write /org/gnome/desktop/interface/gtk-theme "'adw-gtk3-dark'"
-        ${pkgs.dconf}/bin/dconf write /org/gnome/desktop/interface/icon-theme "'Papirus-Dark'"
-        ${pkgs.glib}/bin/gsettings set org.gnome.desktop.interface color-scheme prefer-dark
       '';
-      lightModeScripts.gtk-theme = ''
+      lightModeScripts.color-scheme = ''
         ${pkgs.dconf}/bin/dconf write /org/gnome/desktop/interface/color-scheme "'prefer-light'"
-        ${pkgs.dconf}/bin/dconf write /org/gnome/desktop/interface/gtk-theme "'adw-gtk3'"
-        ${pkgs.dconf}/bin/dconf write /org/gnome/desktop/interface/icon-theme "'Papirus'"
-        ${pkgs.glib}/bin/gsettings set org.gnome.desktop.interface color-scheme prefer-light
       '';
     };
 
@@ -81,8 +55,8 @@
 
     home.packages = with pkgs; [
       # GTK tooling
+      adwaita-icon-theme
       glib
-      nwg-look
       dconf
       gsettings-desktop-schemas
       # Qt tooling
@@ -93,6 +67,7 @@
       kdePackages.qtbase
       qt6.qtimageformats
       qt6.qtsvg
+      papirus-icon-theme
       # Darkman portal
       xdg-desktop-portal-gtk
       # Color scheme generator

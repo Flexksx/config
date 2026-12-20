@@ -16,6 +16,7 @@ SHARED_SETTING_KEYS = frozenset(
 )
 LOCAL_SETTING_KEYS = frozenset(
     {
+        "compaction",
         "externalEditor",
         "defaultProvider",
         "defaultModel",
