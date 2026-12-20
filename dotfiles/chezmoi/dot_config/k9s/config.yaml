@@ -1,4 +1,3 @@
 k9s:
   ui:
-    skin: matugen
     reactive: true

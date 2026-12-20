@@ -6,22 +6,9 @@ output_path = "~/.config/ghostty/themes/matugen"
 {{- if ne .chezmoi.os "darwin" }}
 post_hook = "pkill -SIGUSR2 ghostty || true"
 
-[templates.btop]
-input_path = "~/.config/matugen/templates/matugen.theme"
-output_path = "~/.config/btop/themes/matugen.theme"
-
 [templates.hyprland_colors_lua]
 input_path = "~/.config/matugen/templates/hyprland_colors.lua"
 output_path = "~/config/dotfiles/matugen/out/hyprland_colors.lua"
-
-[templates.cava]
-input_path = "~/.config/matugen/templates/cava"
-output_path = "~/.config/cava/themes/matugen"
-post_hook = "pkill -USR1 cava || true"
-
-[templates.k9s]
-input_path = "~/.config/matugen/templates/k9s-skin.yaml"
-output_path = "~/.config/k9s/skins/matugen.yaml"
 
 [templates.quickshell]
 input_path = "~/.config/matugen/templates/Theme.qml"
