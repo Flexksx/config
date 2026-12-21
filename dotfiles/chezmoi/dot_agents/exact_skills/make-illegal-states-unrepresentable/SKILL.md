@@ -13,6 +13,10 @@ description: >
 Exclude invalid combinations through the public API instead of asking each caller to check them.
 Keep runtime checks for facts the type system cannot verify.
 
+Code that handles a modeled state should read like a series of `switch` cases.
+If a caller needs an `if`/`else` chain to figure out which case applies, move those decisions into the code that constructs or transitions the state.
+Check the invariants there and return a case with the data its callers need.
+
 **Procedure for both sections:**
 
 1. **Find the rule.** Trace the constructors, writes, and consumers of the affected state.

@@ -109,6 +109,12 @@ let taxRate = $state(0.1);
 let totalPrice = $derived(basePrice * (1 + taxRate));
 ```
 
+## Render by case
+
+The code that draws components should almost always read like a series of `switch` cases.
+If it needs an `if`/`else` chain to decide which components to draw, move those decisions into the business logic or the checks that establish valid UI state.
+Presentation takes the resulting state and draws its case.
+
 ## Handling data and Resources
 
 Follow the design principles and workflow in [software-engineering](../software-engineering/SKILL.md) when designing frontend code.
