@@ -10,55 +10,90 @@ description: >
 
 # Make illegal states unrepresentable
 
-Exclude invalid combinations through the public API instead of asking each caller to check them.
-Keep runtime checks for facts the type system cannot verify.
+Use the public API to rule out invalid combinations.
+Keep a runtime check if the type cannot prove the rule holds.
 
 Let callers switch on the state instead of inferring it from flags and optional fields.
 
 ## Procedure
 
-A valid business state is a case the rules permit and a use case needs to distinguish.
-For each case, name the behavior it changes: an operation becomes available, a transition leads elsewhere, or the UI presents a different action or message.
-A combination of fields is not a business state just because the current type can express it.
+The business rules must permit the state.
+At least one use case must distinguish it from other states.
 
-1. **Discover the cases from callers or requirements.**
-   In existing code, trace caller operations, checks, and validation.
-   Group repeated checks by the decision they support and state the rule in business terms.
-   For example, repeated checks for an empty row selection point to a rule: bulk actions require at least one selected row.
-   If the requirements already state the rule, start there and trace the decisions each use case makes.
-2. **List the cases before writing types.**
-   For each case, record its name, the behavior it changes, the data and types it needs, and the transitions it allows.
-   Include in-progress cases if a use case needs to distinguish them.
-   If two cases have the same rules and behavior, keep them in one variant.
-   See the [table selection example](#model-table-row-selection).
-3. **Encode the valid cases.**
-   Use a variant per exclusive state and put its data on that variant.
-   Keep independent states separate.
-   Derive a value if existing state determines it.
-   Make each transition accept only eligible states and return the new state.
+### 1. Find the business rule
+
+Start from caller behavior, not the current type.
+
+- **Determine:** Name the decision.
+- **Look for:** Find repeated checks in operations, guards, or input checks.
+  Look for an explicit rule in the requirements.
+- **Method:** For each check, name the action it permits or blocks.
+  If you start from a requirement, name the use cases subject to it.
+  Separate business rules from checks for malformed input.
+- **Artifact:** Write one sentence per rule and cite a caller or requirement.
+  Example rule: Bulk actions require at least one selected row.
+  Example evidence: The toolbar and the bulk action handler both check for an empty selection.
+- **Pass:** The evidence supports the rule.
+  If callers disagree and the requirements do not settle it, ask for the expected behavior before listing cases.
+
+### 2. List the valid cases
+
+Name the cases in business terms before writing types.
+
+- **Determine:** List the permitted cases and name the decision behind each distinction.
+- **Look for:** Compare allowed actions, required data, next states, and visible UI behavior.
+  Include in-progress cases when callers behave differently during an operation.
+- **Method:** Walk each use case from its starting state through its actions and outcomes.
+  Group cases with the same rules and behavior.
+  Keep independent dimensions separate instead of listing every combination of fields.
+- **Artifact:** Record one entry per case: business name, required data and types, caller behavior, and allowed transitions.
+  For each transition, list its trigger, preconditions, and destination.
+- **Pass:** Each case changes at least one caller's behavior, and the list covers every distinct behavior in scope.
+
+### 3. Encode and check the contract
+
+Reuse an existing type if it already enforces the rule.
+
+- **Determine:** Decide for each rule: can the contract enforce it, or does it need a runtime check?
+- **Look for:** Can callers omit required data, invoke a transition from an ineligible state, or repeat a check for a modeled rule?
+- **Method:** Derive state from existing data when possible.
+  Use variants for mutually exclusive cases.
+  Put each case's required data on its variant.
+  Read the construction and transition signatures, then trace callers from construction to use.
+- **Artifact:** Record the types and signatures.
+  For each rule, cite a call site or a compiler check as evidence.
+  For each runtime check, record the fact to verify and the code responsible.
+- **Pass:** The contract requires each case's data and restricts transitions to eligible states.
+  Callers use the modeled distinction without repeating its checks.
+  The boundary checks any remaining facts.
+
+The [table selection example](#model-table-row-selection) traces a rule from callers to the contract.
 
 ## Domain states and transitions
 
 ### Spot invalid combinations
 
-Check these signals when tracing how callers construct and update state.
+Trace state creation and updates.
+Look for these signals.
 
-- **Related flags:** Compare the combinations they permit with the valid business states.
-- **Optional fields beside a status:** Identify the fields each variant must carry or forbid.
-- **Fields updated together:** Check whether another caller can update only one field or observe an invalid intermediate state.
-- **Repeated guards and impossible branches:** Trace how the input was built and whether the operation can require a narrower type.
-- **Placeholders:** Check whether dummy values or non-null assertions supply data that belongs only to a later state.
-- **Scattered transition rules:** Move repeated eligibility checks into the operation that owns the transition.
+- **Related flags:** Compare the allowed flag combinations with the valid business states.
+- **Optional fields beside a status:** List the required and forbidden fields per variant.
+- **Fields updated together:** Can a caller update one field in isolation or see an invalid intermediate state?
+- **Repeated guards and impossible branches:** Find the input's source.
+  Check if the operation can require a narrower type.
+- **Placeholders:** Check if dummy values or non-null assertions supply data too early.
+- **Scattered transition rules:** Check eligibility once in the transition operation.
 
 Confirm each finding against actual callers and rules before replacing the representation.
 
 ### Parse, don't validate
 
-Several domain exceptions in a constructor or operation are a tell: check whether its input type admits an illegal case.
+If a constructor or operation throws several domain exceptions, inspect its input type.
+Can callers pass an illegal case?
 If a type can rule out the case, narrow the input instead of accepting it and throwing.
-If raw input needs a runtime check, parse it once into a type that guarantees the invariant.
-Reject bad input at that boundary and remove downstream checks for the same rule.
-Keep checks for facts the type cannot guarantee, such as stock availability at commit time.
+Parse raw input once and reject invalid values.
+Return a type with the guarantee so callers can drop the same check.
+Keep runtime checks for changing facts, such as stock availability at commit time.
 
 ### Use distinct variants and typed transitions
 
@@ -100,24 +135,25 @@ def refund(order: PaidOrder, reason: str) -> RefundedOrder:
 ```
 
 If the domain permits refunds after shipping, add the shipped variant and accept it in the refund operation.
-Avoid a union that only enumerates combinations of unrelated values.
+Keep unrelated values separate instead of listing their combinations in a union.
 Do not model a harmless local condition as a lifecycle.
 
 ## UI states and component contracts
 
-Look for handlers that reset several fields together or render branches that repeat the same flag checks.
-Check whether fallback rendering hides missing data that a variant should require.
+Look for joint field resets in handlers and repeated flag checks in render branches.
+Check fallback branches for missing required data.
 Keep fallbacks for genuinely untrusted values.
 
-In TypeScript, declare only the fields each variant needs.
-Avoid optional `never` fields: they make each variant list data it does not need.
-Omitting a field hides it from callers after narrowing, but does not strip extra properties from an object.
-Build a fresh object at the boundary if the payload must contain only the fields you declare.
+In TypeScript, keep each variant's fields specific to its case.
+Skip optional never fields.
+After narrowing, callers cannot access omitted fields through the variant type.
+The object may still contain extra properties at runtime.
+If the payload must exclude extra properties, build a fresh object at the boundary.
 
 ### Separate resource data from failure
 
 A failed load exposes an error.
-Only the ready state exposes resource data, and it requires that data.
+The ready state alone requires and exposes resource data.
 Render by status instead of checking flags and payloads separately.
 
 ```typescript
@@ -148,13 +184,14 @@ const accountMessage = (state: AccountState): string => {
 ```
 
 A refresh can fail without invalidating the last successful result.
-If the UI keeps that result, keep the resource ready and model the refresh attempt separately within the ready state.
+If the UI keeps the last result, keep the resource ready.
+Track the refresh separately within the ready state.
 Do not put cached data on the failed resource variant or mirror a resource library's state into a local store.
 
 ### Model exclusive overlays and their activities
 
-Check whether panels can coexist before replacing their open flags with one active overlay.
-Require the selected item on the overlay variant that uses it.
+Replace open flags with one active overlay only if the panels cannot coexist.
+Require the selected item only on overlays with item-specific content.
 Expose delete progress and errors only in the confirmation variant.
 
 ```typescript
@@ -180,8 +217,8 @@ Keep overlay states independent if the UI actually allows them to coexist.
 ### Choose by the component's structure
 
 Compare the UI structure across states before choosing a component contract.
-If the same slots keep the same roles, project capabilities that change their behavior or visibility.
-If states render fundamentally different controls or groups, share a layout shell and compose its contents per state.
+If the slots keep their roles, derive each slot's visibility and behavior from the state.
+If states render different controls or groups, share the layout and let each state supply its contents.
 Do not count visible controls: a hidden Back button still belongs to a fixed slot.
 
 #### Project capabilities for fixed slots
@@ -239,7 +276,7 @@ const CapabilityButton = ({ capability }: { capability: ButtonCapability }) => {
 
 #### Compose a layout when the structure changes
 
-Do not invent shared slots for controls that have no common role across states.
+Share a slot only if its controls serve the same role across states.
 Keep the shell stateless and let each branch supply its own controls.
 For example, let shipping supply Skip while review supplies Save draft and Continue.
 
@@ -285,7 +322,8 @@ const ReviewStep = ({
 
 ### Model table row selection
 
-The table shows a prompt when no rows are selected and enables bulk actions once the user selects at least one row.
+The table shows a prompt if the user has not selected any rows.
+It enables bulk actions once the user selects a row.
 List the valid states before writing types:
 
 - **None selected:** No selected rows.
@@ -323,6 +361,7 @@ const selectionMessage = (selection: RowSelection): string => {
 };
 ```
 
-The tuple rules out an empty selection in the selected case.
+Check the contract at both ends: the converter distinguishes an empty array from a non-empty one, and the message switches on the result without checking the length again.
+The selected variant requires at least one row.
 If the table already owns the array, derive the union from it rather than storing both.
 If callers only need a count, keep the array.
