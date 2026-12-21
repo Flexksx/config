@@ -1,9 +1,8 @@
 ---
 name: software-engineering
 description: >
-  Design judgment for code structure: detect the architecture (hexagonal, layered, event-sourced,
-  MVVM, modular monorepo, microservices), set module boundaries, choose types, data shapes and
-  names.
+  Design judgment for code structure: set module boundaries, define public contracts, and choose
+  types, data shapes and names.
   Use before scaffolding or restructuring code in any language, when the repo records conventions
   in `AGENTS.md`, or when a module needs a public API from `index.ts` or `__init__.py`.
   Use it even for one new file, because names and boundaries are where models drift.
@@ -17,12 +16,12 @@ Generic best practice is always mandatory: YAGNI, SOLID and KISS.
 
 ## Workflow
 
-1. Explore the existing structure, conventions, boundaries and architecture before designing or changing code.
+1. Inspect the existing structure, conventions, and boundaries relevant to the change.
    Use code and other repository evidence to understand existing design flaws rather than assuming they exist.
    Distinguish those findings from changes needed for the task; do not require unrelated refactoring.
 2. For a feature, identify its business logic, rules and constraints, then design and model an implementation within the existing architecture.
-   Use the supporting guidance and relevant references below to evaluate the design, keeping the implementation and feature scope proportionate.
-   If no architecture or design pattern matches, follow the authorization process in Architecture style before choosing one.
+   Use the guidance below to evaluate the design, keeping the implementation and feature scope proportionate.
+   Ask for approval before introducing a deployable service or moving data ownership across service boundaries.
 3. Implement the design using the relevant language and code-quality skills, following the existing architecture and conventions.
 
 ## Supporting guidance
@@ -36,9 +35,6 @@ adhering to some principles can not only make implementation easier,
 but also alleviate the risk of even implementing a feature in a wrong manner.
 
 However, thinking about a design does not mean that it is correct.
-
-Evaluate the feature you're trying to implement against the concepts described in the
-`references` directory of this skill.
 
 Cristian's general preferences are:
 
@@ -84,7 +80,7 @@ Inside the boundary, import from defining files to avoid circular dependencies.
 Rules about naming stuff
 
 - Things are named by their role in the design.
-- Names should follow the structure idiomatic for the architecture, see the architecture section for guidance
+- Follow the naming conventions of the surrounding code.
 - Avoid generics such as `Element`, `Type`, `Data`, `Manager`, `Helper`, `utils`
 - Domain types are named after the word the domain uses, e.g. `Bid`, not `AcceptedBid`
 - Avoid things like `OrderProcessor` in favor of `OrderProcessingService`.
@@ -157,7 +153,6 @@ Keep behavior and invariants in code.
 Pass case and deployment values as inputs instead of branching on names or reading ambient configuration.
 Compose and validate shared and environment inputs at the entry point.
 Do not turn invariants into configuration switches.
-Use [make-illegal-states-unrepresentable](../make-illegal-states-unrepresentable/SKILL.md) to exclude invalid combinations from the internal model.
 
 Symptoms:
 
@@ -276,8 +271,6 @@ Domain rules constrain valid states and transitions.
 The responsible boundaries exclude or reject invalid states and transitions.
 Contradictory states, forbidden transitions and rules left to individual callers permit invalid behavior.
 
-Use [make-illegal-states-unrepresentable](../make-illegal-states-unrepresentable/SKILL.md) when modeling states, transitions, or inputs with related fields.
-
 ##### Functional core, imperative shell
 
 Read `references/functional-core-imperative-interface.md` when designing domain logic or its boundary.
@@ -345,38 +338,3 @@ class DateRange:
         if self.start >= self.end:
             raise ValueError("Start must precede end")
 ```
-
-#### Design patterns
-
-Identify the patterns used in the code and follow them idiomatically.
-Read the reference for each pattern whose signals match.
-
-- **Domain-driven design:** domain models, bounded contexts or aggregates.
-  Reference: `references/domain-driven-design.md`.
-- **Hexagonal:** `*UseCase` or `*Port` types, `port` or `adapter` folders, `ports.py` or `*.ports.ts` files.
-  Use [hexagonal-architecture](../hexagonal-architecture/SKILL.md).
-- **MVVM:** views bound to view models or UI state classes.
-  Reference: `references/mvvm-architecture.md`.
-- **Layered (n-tier):** controllers call services, and services call repositories.
-  Reference: `references/layered-architecture.md`.
-- **Modular monorepo:** several apps and libraries in one repo.
-  Reference: `references/monolith-architecture.md`.
-
-### Architecture
-
-Architecture defines the system’s major parts and their interactions to meet system-wide requirements such as availability, scalability and security.
-These decisions also constrain how the system implements its behavior.
-Some patterns affect both architecture and software design.
-
-#### Architecture style
-
-Identify the architecture from the code and follow it idiomatically.
-Before you design anything, read the reference of every architecture whose signals match.
-
-- **Event-sourced:** an event store, `decide` and `evolve` functions.
-  Reference: `references/event-sourcing.md`.
-- **Microservices:** separately deployed services that call each other over a network.
-  Reference: `references/microservices-architecture.md`.
-
-If no architecture or design pattern matches, present two options with their trade-offs, recommend one, and wait for the user to choose, even after "just build it".
-Propose one line for the repo's `AGENTS.md` that records the choice, and let the user write it.
