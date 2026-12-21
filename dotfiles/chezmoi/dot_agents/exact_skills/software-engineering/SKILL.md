@@ -38,7 +38,7 @@ However, thinking about a design does not mean that it is correct.
 
 Cristian's general preferences are:
 
-- Using DDD for clarity and ease of implementation and flexibility when new features are needed.
+- Using DDD for clarity and ease of implementation and flexibility.
 - Avoid over-engineering an implementation as well asa feature scope.
 - Avoid over-simplification that make the code hard to reason about.
 - Avoid hand-rolling stuff instead of using already-built patterns or components.
