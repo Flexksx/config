@@ -15,24 +15,28 @@ description: >
 
 ## Decision: Where Does Config Belong?
 
-### NixOS — use when
+### NixOS
+
+Use NixOS for settings the host owns:
 
 - Config requires root or kernel-level access (services, systemd, udev, PAM, kernel params)
 - Config must be system-wide and shared across all users (Docker, printing, networking, SSH daemon)
 - Config concerns hardware directly (GPU drivers, CPU governor, Bluetooth, audio server)
 - Config creates system users or groups
 
-### Home-manager — use when
+### Home-manager
+
+Use home-manager for settings a user owns:
 
 - Config is user-specific (dotfiles, shell, editor, theming)
 - Packages are for one user only
 - Config manages XDG dirs, session or environment variables
 - Config defines user-level systemd units
 
-### Overlays — use when
+### Overlays
 
-- An existing nixpkgs package needs to be patched or overridden globally
-- The override must be visible to both NixOS and home-manager simultaneously
+Use an overlay to patch or override an existing nixpkgs package globally.
+Both NixOS and home-manager can use the override.
 
 ```nix
 # Good — overlay patches an existing package
@@ -46,10 +50,9 @@ final: prev: {
 }
 ```
 
-### Custom packages (`pkgs/`) — use when
+### Custom packages (`pkgs/`)
 
-- The package does not exist in nixpkgs
-- You maintain the derivation yourself
+For a package absent from nixpkgs, put the derivation you maintain in `pkgs/`.
 
 ---
 
@@ -70,13 +73,13 @@ A module is a function receiving module arguments and returning an attribute set
 
 ### Module arguments
 
-| Argument | Source | Contains |
-|---|---|---|
-| `config` | module system | final merged config values |
-| `pkgs` | nixpkgs | all packages |
-| `lib` | nixpkgs | utility functions |
-| `inputs` | `specialArgs` / `extraSpecialArgs` | flake inputs |
-| `outputs` | `specialArgs` / `extraSpecialArgs` | flake self-outputs |
+| Argument  | Source                             | Contains                   |
+| --------- | ---------------------------------- | -------------------------- |
+| `config`  | module system                      | final merged config values |
+| `pkgs`    | nixpkgs                            | all packages               |
+| `lib`     | nixpkgs                            | utility functions          |
+| `inputs`  | `specialArgs` / `extraSpecialArgs` | flake inputs               |
+| `outputs` | `specialArgs` / `extraSpecialArgs` | flake self-outputs         |
 
 Inject custom arguments without touching `specialArgs` using `_module.args`:
 
@@ -346,6 +349,8 @@ Each host module selects which service modules to enable.
 ---
 
 ## References
+
+For the dendritic pattern and the tooling it uses, start with these references:
 
 - [Dendritic pattern — NixOS Discourse](https://discourse.nixos.org/t/the-dendritic-pattern/61271)
 - [import-tree dendritic pattern](https://deepwiki.com/vic/import-tree/4.4-dendritic-pattern)

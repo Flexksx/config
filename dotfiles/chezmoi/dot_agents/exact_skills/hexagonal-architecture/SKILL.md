@@ -9,6 +9,8 @@ description: >
 
 # Hexagonal Architecture
 
+Isolate business rules from transport, storage, and other external dependencies so those details can change without rewriting the domain.
+
 ## Dependency direction
 
 Judge the architecture by its dependencies, not by its folder names or interface count.
@@ -52,13 +54,10 @@ Map each layer to the modules or packages in the project and fail CI when their 
 - **TypeScript and JavaScript:** dependency-cruiser.
 - **Java and Kotlin:** ArchUnit checks the compiled JVM classes.
 
-The dependency layering and rules for the hexagonal architecture:
+Enforce these rules:
 
 - **Domain:** Must not import application code, adapters, or any third-party library.
 - **Application:** Must not import inbound adapters, outbound adapters, or any third-party library.
-
-These two above must be basically pure language code, without any libraries.
-
 - **Inbound adapters:** Must not import outbound adapters or application internals.
   Call the public use case API.
 - **Outbound adapters:** Must not import inbound adapters or use case implementations.
@@ -68,10 +67,17 @@ These two above must be basically pure language code, without any libraries.
 
 Verify that the checks reject both adapter and third-party dependencies from the core, including dependencies introduced through a shared module.
 
-## Ports
+## Ports, adapters, and use cases
 
-An inbound port exposes an application operation to its callers.
-An outbound port describes a capability from the caller's perspective, so the use case depends on the capability rather than on the technology that supplies it.
+**Inbound (driving):** An HTTP controller, CLI handler, or message consumer translates external input and calls an inbound port.
+The port exposes a business operation, not the transport that invoked it.
+
+**Outbound (driven):** A use case calls an outbound port for a capability such as saving a user or publishing an event.
+The application defines the contract in its own terms, and an adapter implements it with a database, broker, or other external system.
+
+**Use cases:** A use case implements an inbound operation by invoking the domain and coordinating outbound effects.
+The domain decides whether a change is valid; the use case handles the work around that decision.
+Reuse an outbound port across use cases when they need the same capability.
 
 **Smells:**
 
@@ -86,36 +92,65 @@ An outbound port describes a capability from the caller's perspective, so the us
 - A port exists only to fetch a value the inbound adapter already knows, such as a path from the request.
   Pass the value as input instead.
 
-### Function-based inbound ports in Python
+## Composition root
 
-If inbound ports are module-level functions rather than classes with one Protocol per port, let adapters call the public use case functions directly.
-The public function is the inbound port, so it needs no separate interface just to mirror its signature.
-Pass outbound dependencies as arguments typed against Protocols or callable signatures.
+Choose concrete adapters at startup, bind them to use cases, and give inbound adapters the resulting operations.
+Keep framework registration, client construction, and configuration in the wiring code, not in the use case.
+
+### Function-based wiring in Python
+
+A public function can serve as the inbound port without a separate Protocol.
+If wiring binds outbound arguments, type the resulting callable with only the inputs the inbound adapter supplies.
+Use a Protocol instead of a callable alias when callers need named parameters or a richer contract.
+This example uses an in-memory outbound adapter to show the wiring without a database or web framework.
 
 ```python
 from collections.abc import Callable
-from typing import Protocol
-
-from auction.domain import Auction, AuctionId, Bid
-
-LoadAuction = Callable[[AuctionId], Auction]
-SaveAuction = Callable[[Auction], None]
+from dataclasses import dataclass
+from functools import partial
 
 
-# Avoid: mirror a module-level use case with a separate inbound Protocol.
-class PlaceBid(Protocol):
-    def __call__(
-        self, auction_id: AuctionId, bid: Bid, *, load: LoadAuction, save: SaveAuction
-    ) -> None: ...
+# domain
+class MissingEmail(ValueError):
+    pass
 
 
-# Prefer: call the public function and inject only the outbound capabilities.
-def place_bid(
-    auction_id: AuctionId, bid: Bid, *, load: LoadAuction, save: SaveAuction
-) -> None:
-    auction = load(auction_id)
-    auction.place_bid(bid)
-    save(auction)
+@dataclass(frozen=True)
+class User:
+    email: str
+
+    def __post_init__(self) -> None:
+        if not self.email.strip():
+            raise MissingEmail("Email must not be blank")
+
+
+# application
+CreateUser = Callable[[str], User]
+SaveUser = Callable[[User], None]
+
+
+def create_user(email: str, *, save: SaveUser) -> User:
+    user = User(email)
+    save(user)
+    return user
+
+
+# inbound adapter: translate a parsed HTTP payload
+def post_user(payload: dict[str, str], *, create: CreateUser) -> dict[str, str]:
+    user = create(payload["email"])
+    return {"email": user.email}
+
+
+# outbound adapter
+def save_user(user: User, *, users: list[User]) -> None:
+    users.append(user)
+
+
+# Avoid: the HTTP adapter constructs or imports its own store.
+# Prefer: startup supplies both adapters with their dependencies.
+users: list[User] = []
+wired_create: CreateUser = partial(create_user, save=partial(save_user, users=users))
+handle_post_user = partial(post_user, create=wired_create)
 ```
 
 ## Transaction boundaries

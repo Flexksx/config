@@ -41,11 +41,11 @@ Go read the code or ask, do not paper over it with more assertions.
 
 ## Choosing a technique
 
-| Information available | Use |
-| --- | --- |
-| Spec / contract only | Black-box techniques |
-| Source visible | White-box to reach paths the spec does not name |
-| Both | Black-box for the contract, white-box to find the gaps |
+| Information available | Use                                                    |
+| --------------------- | ------------------------------------------------------ |
+| Spec / contract only  | Black-box techniques                                   |
+| Source visible        | White-box to reach paths the spec does not name        |
+| Both                  | Black-box for the contract, white-box to find the gaps |
 
 Write black-box tests first.
 They survive refactoring; white-box tests are coupled to the current implementation.

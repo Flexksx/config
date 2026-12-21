@@ -300,12 +300,12 @@ For a decision with `n` atomic conditions, MC-DC needs `n + 1` tests, at most
 Each condition must be shown to flip the decision on its own, with every other
 condition held fixed.
 
-| Criterion | Tests per decision |
-| --- | --- |
-| Decision coverage | 2 |
-| Condition coverage | 2 |
-| MC-DC | n+1 to 2n |
-| Multiple condition | 2^n |
+| Criterion          | Tests per decision |
+| ------------------ | ------------------ |
+| Decision coverage  | 2                  |
+| Condition coverage | 2                  |
+| MC-DC              | n+1 to 2n          |
+| Multiple condition | 2^n                |
 
 **Why.**
 `n+1` sits between 2, which cannot tell which condition mattered, and `2^n`,

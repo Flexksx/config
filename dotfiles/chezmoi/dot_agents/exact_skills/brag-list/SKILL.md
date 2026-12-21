@@ -47,42 +47,42 @@ Did [action] → [result/impact] → [evidence]
 
 ### Anti-Patterns
 
-| ❌ Don't | ✅ Do instead |
-|---------|--------------|
-| "Fixed a bug in auth" | "Fixed token refresh race condition → eliminated 401s affecting 12% of API calls → PR #247" |
-| "Worked on dashboards" | "Built latency dashboard in Grafana → on-call detects P95 spikes in <2min → deployed to prod" |
-| Invent a metric: "saved 40% of eng time" | Ask: "Do you have a rough estimate, or should I keep this qualitative?" |
-| One entry per commit | Group related commits into one entry with highest-impact framing |
-| Passive voice: "The pipeline was improved" | Active voice: "Built CI matrix → caught Windows-only bug before release" |
-| List technologies used | State the outcome: "Migrated 4 services to IaC → deploy time 45min → 8min" |
+| ❌ Don't                                   | ✅ Do instead                                                                                 |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| "Fixed a bug in auth"                      | "Fixed token refresh race condition → eliminated 401s affecting 12% of API calls → PR #247"   |
+| "Worked on dashboards"                     | "Built latency dashboard in Grafana → on-call detects P95 spikes in <2min → deployed to prod" |
+| Invent a metric: "saved 40% of eng time"   | Ask: "Do you have a rough estimate, or should I keep this qualitative?"                       |
+| One entry per commit                       | Group related commits into one entry with highest-impact framing                              |
+| Passive voice: "The pipeline was improved" | Active voice: "Built CI matrix → caught Windows-only bug before release"                      |
+| List technologies used                     | State the outcome: "Migrated 4 services to IaC → deploy time 45min → 8min"                    |
 
 ## Evidence Ladder
 
 Not every entry needs a metric. Use the strongest evidence available:
 
-| Strength | Evidence type | Example |
-|----------|--------------|---------|
-| 🥇 Best | Quantified metric | "Reduced P95 latency from 800ms to 120ms" |
-| 🥈 Strong | PR, commit, or doc link | "PR #312, design doc in wiki" |
-| 🥉 Good | Observable outcome | "Unblocked Team X", "Resolved Sev2 incident Y" |
-| ✅ Acceptable | Qualitative + context | "Reduced toil for on-call rotation — see updated runbook" |
-| ⚠️ Weak | Activity only | "Worked on auth" — reframe or mark `(evidence needed)` |
+| Strength      | Evidence type           | Example                                                   |
+| ------------- | ----------------------- | --------------------------------------------------------- |
+| 🥇 Best       | Quantified metric       | "Reduced P95 latency from 800ms to 120ms"                 |
+| 🥈 Strong     | PR, commit, or doc link | "PR #312, design doc in wiki"                             |
+| 🥉 Good       | Observable outcome      | "Unblocked Team X", "Resolved Sev2 incident Y"            |
+| ✅ Acceptable | Qualitative + context   | "Reduced toil for on-call rotation — see updated runbook" |
+| ⚠️ Weak       | Activity only           | "Worked on auth" — reframe or mark `(evidence needed)`    |
 
 Never invent a metric to fill the gap. Qualitative evidence with context beats fabricated numbers.
 
 ## Categories
 
-| ID | Emoji | Use for |
-|----|-------|---------|
-| `pr` | 🚀 | Merged PRs, shipped features |
-| `bugfix` | 🐛 | Bug fixes, incident patches |
-| `infrastructure` | 🏗️ | Infra, deployments, migrations |
-| `investigation` | 🔍 | Root cause analysis, debugging |
-| `collaboration` | 🤝 | Reviews, mentoring, design discussions |
-| `tooling` | 🔧 | Dev tools, scripts, automation |
-| `oncall` | 🚨 | Incident response, on-call wins |
-| `design` | 📐 | Design docs, architecture decisions |
-| `documentation` | 📝 | Docs, runbooks, guides |
+| ID               | Emoji | Use for                                |
+| ---------------- | ----- | -------------------------------------- |
+| `pr`             | 🚀    | Merged PRs, shipped features           |
+| `bugfix`         | 🐛    | Bug fixes, incident patches            |
+| `infrastructure` | 🏗️    | Infra, deployments, migrations         |
+| `investigation`  | 🔍    | Root cause analysis, debugging         |
+| `collaboration`  | 🤝    | Reviews, mentoring, design discussions |
+| `tooling`        | 🔧    | Dev tools, scripts, automation         |
+| `oncall`         | 🚨    | Incident response, on-call wins        |
+| `design`         | 📐    | Design docs, architecture decisions    |
+| `documentation`  | 📝    | Docs, runbooks, guides                 |
 
 ## Update Workflow
 
@@ -113,6 +113,8 @@ git log --author="$(git config user.email)" --since="2025-04-01" \
 Prompt: "Anything else to brag about since [date] that a PR list won't catch? Incidents, design docs, mentoring, cross-team work, talks?"
 
 ### Step 4: Group related work
+
+Count each outcome once, even if several commits contributed to it:
 
 - Same PR + its commits → 1 entry
 - Multiple commits on the same feature within a few days → 1 entry

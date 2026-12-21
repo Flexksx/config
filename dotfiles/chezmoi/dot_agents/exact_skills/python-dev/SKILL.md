@@ -14,13 +14,13 @@ description: >
 
 ## Tooling Defaults
 
-| Concern | Tool |
-|---------|------|
-| Package manager | `uv` (not pip/poetry) |
-| Linter/formatter | `ruff` |
-| Type checker | `ty` |
-| Testing | `pytest` |
-| Env isolation | `uv venv` or `uv run` |
+| Concern          | Tool                  |
+| ---------------- | --------------------- |
+| Package manager  | `uv` (not pip/poetry) |
+| Linter/formatter | `ruff`                |
+| Type checker     | `ty`                  |
+| Testing          | `pytest`              |
+| Env isolation    | `uv venv` or `uv run` |
 
 ## Core Principles
 

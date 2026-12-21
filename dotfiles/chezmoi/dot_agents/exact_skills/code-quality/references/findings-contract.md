@@ -40,8 +40,8 @@ reports itself unavailable.
 
 ## Exit status
 
-| Status | Meaning |
-| --- | --- |
-| 0 | no findings, or findings without `--fail-on-findings` |
-| 1 | findings with `--fail-on-findings` |
-| 2 | invalid input or a scanner failure |
+| Status | Meaning                                               |
+| ------ | ----------------------------------------------------- |
+| 0      | no findings, or findings without `--fail-on-findings` |
+| 1      | findings with `--fail-on-findings`                    |
+| 2      | invalid input or a scanner failure                    |

@@ -13,8 +13,7 @@ disable = ["MD013"]
 # enable = ["MD001", "MD003", "MD004"]
 
 # Additional rules to enable on top of defaults (additive, does not replace)
-# Use this to activate opt-in rules like MD060, MD063, MD072, MD073, MD074
-# extend-enable = ["MD060", "MD063"]
+extend-enable = ["MD060"]
 
 # Additional rules to disable on top of the disable list (additive)
 # extend-disable = ["MD041"]
@@ -51,6 +50,9 @@ respect-gitignore = true
 # flavor = "mkdocs"
 
 # Rule-specific configurations (uncomment and modify as needed)
+
+[MD060]
+style = "aligned"
 
 # [MD003]
 # style = "atx"  # Heading style (atx, atx_closed, setext)

@@ -2,17 +2,17 @@
 
 ## Runes Decision Matrix
 
-| Need | Use | Why |
-|------|-----|-----|
-| Mutable state | `$state()` | Base reactive variable |
-| Computed value | `$derived()` | Auto-updates when dependencies change |
-| Complex computation | `$derived.by()` | Multi-line logic in function body |
-| Large immutable data | `$state.raw()` | Skip deep reactivity for performance |
-| Read-only snapshot | `$state.snapshot()` | Get plain JS value, no proxy |
-| Side effect | `$effect()` | Run code when dependencies change |
-| Pre-DOM effect | `$effect.pre()` | Run before DOM updates |
-| Accept props | `$props()` | Declare component props |
-| Bindable prop | `$bindable()` | Allow parent to bind to prop |
+| Need                 | Use                 | Why                                   |
+| -------------------- | ------------------- | ------------------------------------- |
+| Mutable state        | `$state()`          | Base reactive variable                |
+| Computed value       | `$derived()`        | Auto-updates when dependencies change |
+| Complex computation  | `$derived.by()`     | Multi-line logic in function body     |
+| Large immutable data | `$state.raw()`      | Skip deep reactivity for performance  |
+| Read-only snapshot   | `$state.snapshot()` | Get plain JS value, no proxy          |
+| Side effect          | `$effect()`         | Run code when dependencies change     |
+| Pre-DOM effect       | `$effect.pre()`     | Run before DOM updates                |
+| Accept props         | `$props()`          | Declare component props               |
+| Bindable prop        | `$bindable()`       | Allow parent to bind to prop          |
 
 ## $effect Decision Hierarchy
 
@@ -153,12 +153,12 @@ Extract a plain JavaScript value from a reactive proxy.
 
 Use `$state.raw()` when you don't need deep reactivity:
 
-| Scenario | Use |
-|----------|-----|
-| Large immutable config | `$state.raw()` — no proxy overhead |
-| Data replaced entirely (not mutated) | `$state.raw()` |
-| Data with nested mutations needed | `$state()` |
-| Small/medium mutable data | `$state()` |
+| Scenario                             | Use                                |
+| ------------------------------------ | ---------------------------------- |
+| Large immutable config               | `$state.raw()` — no proxy overhead |
+| Data replaced entirely (not mutated) | `$state.raw()`                     |
+| Data with nested mutations needed    | `$state()`                         |
+| Small/medium mutable data            | `$state()`                         |
 
 ```svelte
 <script>

@@ -34,6 +34,8 @@ breaks trust. The update exists to eliminate surprises.
 
 ### What a good daily status does
 
+A daily status lets your manager track work without a separate check-in:
+
 - Takes things off your manager's plate. A manager who never has to ask
   "where are we on X?" trusts you more and advocates for you in rooms
   you are not in (Ethan Evans: your manager has their own boss to
@@ -51,6 +53,8 @@ breaks trust. The update exists to eliminate surprises.
 
 ### Patterns to follow
 
+Report changes in state since the last update:
+
 - *Close loops visibly.* Every update that says "Done" or "Merged" on a
   previously open item builds trust faster than opening new things
   (Will Larson, "Staff Engineer").
@@ -65,6 +69,8 @@ breaks trust. The update exists to eliminate surprises.
   a silent block into a visible one your manager can help unblock.
 
 ### Patterns to avoid
+
+Keep the record accurate on slow days as well as busy ones:
 
 - *Invisible grinder.* Shipping without telling anyone. Your skip-level
   does not read your PRs. If you do not write it down, it did not happen
@@ -204,6 +210,8 @@ Do not use:
 
 ### Rules
 
+Format the post for scanning in Slack:
+
 - Group by project or epic, not by tool.
 - A PR and its Jira ticket belong under one bullet, not two.
 - `*single asterisks*` for bold in Slack. Nothing else for emphasis.
@@ -222,6 +230,8 @@ Do not use:
   discuss Z at some point."
 
 ## Quality Checklist
+
+Check the draft before sharing it:
 
 - [ ] Output pastes into Slack with correct formatting (no raw markdown)
 - [ ] Every bullet states impact, not activity ("so what?" test passes)
@@ -279,16 +289,16 @@ This is a status update, not a brag list. State what happened at a high
 level. Do not pad with numbers, metrics, or implementation details that
 only make sense to you.
 
-| Bad | Why | Better |
-|-----|-----|--------|
-| "Updated the design doc" | Presence, not impact. So what? | "Resolved the validation split: build-time for literals, runtime for expressions" |
-| "Created a PR for the entity skeleton" | Activity verb, says nothing about what changed | "Email V2 type now compiles and persists across all layers (dark launch, PR 1 of 5)" |
-| "Added retry logic to the charge worker" | What does retry logic do for anyone? | "Failed charges now retry three times before going to dead-letter" |
-| "Worked on the feature" | Too vague, could mean anything | "Entity skeleton is ready for review, blocks the REST CRUD PR" |
-| "Made progress on the epic" | What progress? | "First task moved to In Progress, PR is up for review" |
-| "Added type across 8 modules with 6 validation exceptions" | Too granular, reads like a commit log | "New action type wired across all layers" |
-| "Had discussions about architecture" | No outcome | "Agreed to split preview into a separate ticket" |
-| "Reviewed 3 PRs" | Count is noise | "Reviewed the migration PR, flagged a missing rollback step" |
+| Bad                                                        | Why                                            | Better                                                                               |
+| ---------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------ |
+| "Updated the design doc"                                   | Presence, not impact. So what?                 | "Resolved the validation split: build-time for literals, runtime for expressions"    |
+| "Created a PR for the entity skeleton"                     | Activity verb, says nothing about what changed | "Email V2 type now compiles and persists across all layers (dark launch, PR 1 of 5)" |
+| "Added retry logic to the charge worker"                   | What does retry logic do for anyone?           | "Failed charges now retry three times before going to dead-letter"                   |
+| "Worked on the feature"                                    | Too vague, could mean anything                 | "Entity skeleton is ready for review, blocks the REST CRUD PR"                       |
+| "Made progress on the epic"                                | What progress?                                 | "First task moved to In Progress, PR is up for review"                               |
+| "Added type across 8 modules with 6 validation exceptions" | Too granular, reads like a commit log          | "New action type wired across all layers"                                            |
+| "Had discussions about architecture"                       | No outcome                                     | "Agreed to split preview into a separate ticket"                                     |
+| "Reviewed 3 PRs"                                           | Count is noise                                 | "Reviewed the migration PR, flagged a missing rollback step"                         |
 
 ## Edge Cases
 

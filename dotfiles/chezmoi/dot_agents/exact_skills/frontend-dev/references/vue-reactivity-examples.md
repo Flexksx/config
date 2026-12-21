@@ -2,13 +2,13 @@
 
 ## Primitives Decision Matrix
 
-| Need | Use | Why |
-|------|-----|-----|
-| Reactive primitive or object | `ref()` | Works for any value, access via `.value` |
-| Reactive object (no `.value`) | `reactive()` | Convenient for objects, but can't be reassigned |
-| Computed value | `computed()` | Lazy, cached, auto-tracks dependencies |
-| Watch with old/new value | `watch()` | Explicit source, runs on change |
-| Watch any accessed reactive data | `watchEffect()` | Auto-tracks, runs immediately |
+| Need                             | Use             | Why                                             |
+| -------------------------------- | --------------- | ----------------------------------------------- |
+| Reactive primitive or object     | `ref()`         | Works for any value, access via `.value`        |
+| Reactive object (no `.value`)    | `reactive()`    | Convenient for objects, but can't be reassigned |
+| Computed value                   | `computed()`    | Lazy, cached, auto-tracks dependencies          |
+| Watch with old/new value         | `watch()`       | Explicit source, runs on change                 |
+| Watch any accessed reactive data | `watchEffect()` | Auto-tracks, runs immediately                   |
 
 ## ref
 
