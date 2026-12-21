@@ -1,3 +1,14 @@
+---
+name: event-sourcing
+description: >
+  Event sourcing rules for append-only streams, decide and evolve functions, expected stream
+  versions, projections, and replay.
+  Use when designing or changing an event-sourced aggregate, event store, snapshot, or projection,
+  even if the request only describes rebuilding state from stored events.
+  Do not use for message consumers or audit logs unless stored events are the source of truth for
+  application state.
+---
+
 # Event Sourcing
 
 The event stream is the source of truth.
