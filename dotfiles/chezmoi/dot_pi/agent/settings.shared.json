@@ -2,6 +2,9 @@
   "theme": "system",
   "hideThinkingBlock": true,
   "modelThinkingLevels": {
+    "google/gemini-4-carbon": "medium",
+    "google/gemini-4-neon": "high",
+    "google/gemini-helium": "high",
     "github-copilot/gpt-6.2-sol": "medium",
     "github-copilot/gpt-6.1-sol": "medium",
     "github-copilot/gpt-6-sol": "medium",

@@ -48,6 +48,19 @@
         }
       }
     },
+    "google": {
+      "modelOverrides": {
+        "gemini-3.1-pro-preview": {
+          "contextWindow": 200000
+        },
+        "gemini-4-carbon": {
+          "maxTokens": 65536
+        },
+        "gemini-pro-latest": {
+          "contextWindow": 200000
+        }
+      }
+    },
     "openai-codex": {
       "modelOverrides": {
         "gpt-5.6-luna": {
