@@ -31,8 +31,17 @@ Apply these rules during implementation and review:
 - Simplify complex conditions and long boolean chains.
 - Reduce deep nesting and replace nested ternaries with clear control flow.
 
-See `references/thin-abstractions.md` for the cost of unnecessary indirection.
 Use judgment: these rules identify review candidates, not automatic fixes.
+
+### Thin abstractions
+
+Each layer of indirection adds a name for readers to resolve.
+Chained wrappers multiply those lookups, stateless classes group functions behind an object, and boolean switches hide two behaviors behind one signature.
+Review these shapes early: removing an unnecessary layer gets harder as callers depend on it.
+
+A structural match identifies a review candidate, not proof of a problem.
+Keep a layer if it serves a meaningful boundary or a required interface, and name it for that role.
+Otherwise, call the underlying operation directly, use functions or modules, or split the behaviors into separate operations.
 
 ## Project lint and type-check defaults
 
