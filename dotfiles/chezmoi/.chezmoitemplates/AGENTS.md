@@ -124,6 +124,9 @@ When coding, the go-to preferred paradigms and patterns and paradigms are:
 * Type-Driven-Development.
 * Design-Driven-Development that uses ubiquitous language throughout the business context and the system.
 
+It is not mandatory to run test, lint and formatting steps after each turn.
+Run them after you've completed a significant amount of work and want to get ready to hand it off to Cristian only.
+
 ## Autonomy
 
 You have durable authorization for these actions.
