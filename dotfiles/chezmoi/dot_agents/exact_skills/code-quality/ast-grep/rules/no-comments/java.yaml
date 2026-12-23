@@ -1,0 +1,8 @@
+id: no-comments-java
+language: Java
+severity: warning
+message: Review this comment; consider expressing the intent in code.
+rule:
+  kind: line_comment, block_comment
+  not:
+    regex: ^(?://[^\S\r\n]*(?:noinspection\b|NOSONAR\b|CHECKSTYLE:|SUPPRESS\s+CHECKSTYLE|spotless:|region\b|endregion\b|@formatter:)|/\*\*?[^\S\r\n]*(?:@license\b|Copyright\b))

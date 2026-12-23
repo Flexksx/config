@@ -1,0 +1,13 @@
+id: no-comments-py
+valid:
+  - |
+    value = 1
+  - |
+    #!/usr/bin/env python3
+    pass
+invalid:
+  - |
+    value = 1  # explanation
+  - |
+    pass
+    #!not-a-shebang

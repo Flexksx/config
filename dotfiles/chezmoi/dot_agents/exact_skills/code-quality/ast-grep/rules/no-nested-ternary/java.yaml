@@ -1,0 +1,9 @@
+id: no-nested-ternary-java
+language: Java
+severity: warning
+message: Nested conditional expression; consider using separate statements.
+rule:
+  kind: ternary_expression
+  inside:
+    kind: ternary_expression
+    stopBy: end

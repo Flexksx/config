@@ -1,0 +1,111 @@
+id: no-deep-nesting-java
+language: Java
+severity: warning
+message: Control flow is nested four levels deep; consider guard clauses or extracting a function.
+rule:
+  all:
+    - matches: control-flow
+    - matches: at-least-3-control-ancestors
+    - not:
+        matches: at-least-4-control-ancestors
+utils:
+  control-flow:
+    kind: if_statement, for_statement, enhanced_for_statement, while_statement, do_statement, switch_expression, try_statement, try_with_resources_statement, catch_clause
+  scope-boundary:
+    kind: method_declaration, constructor_declaration, compact_constructor_declaration, lambda_expression, class_declaration, enum_declaration, interface_declaration, annotation_type_declaration, record_declaration
+  alternative-branch:
+    inside:
+      kind: if_statement
+      field: alternative
+  counted-control-flow:
+    all:
+      - matches: control-flow
+      - not:
+          matches: alternative-branch
+  at-least-1-control-ancestors:
+    any:
+      - all:
+          - not:
+              matches: alternative-branch
+          - inside:
+              all:
+                - matches: counted-control-flow
+      - all:
+          - matches: alternative-branch
+          - inside:
+              all:
+                - kind: if_statement
+                - matches: at-least-1-control-ancestors
+      - inside:
+          all:
+            - not:
+                matches: scope-boundary
+            - not:
+                matches: counted-control-flow
+            - matches: at-least-1-control-ancestors
+  at-least-2-control-ancestors:
+    any:
+      - all:
+          - not:
+              matches: alternative-branch
+          - inside:
+              all:
+                - matches: counted-control-flow
+                - matches: at-least-1-control-ancestors
+      - all:
+          - matches: alternative-branch
+          - inside:
+              all:
+                - kind: if_statement
+                - matches: at-least-2-control-ancestors
+      - inside:
+          all:
+            - not:
+                matches: scope-boundary
+            - not:
+                matches: counted-control-flow
+            - matches: at-least-2-control-ancestors
+  at-least-3-control-ancestors:
+    any:
+      - all:
+          - not:
+              matches: alternative-branch
+          - inside:
+              all:
+                - matches: counted-control-flow
+                - matches: at-least-2-control-ancestors
+      - all:
+          - matches: alternative-branch
+          - inside:
+              all:
+                - kind: if_statement
+                - matches: at-least-3-control-ancestors
+      - inside:
+          all:
+            - not:
+                matches: scope-boundary
+            - not:
+                matches: counted-control-flow
+            - matches: at-least-3-control-ancestors
+  at-least-4-control-ancestors:
+    any:
+      - all:
+          - not:
+              matches: alternative-branch
+          - inside:
+              all:
+                - matches: counted-control-flow
+                - matches: at-least-3-control-ancestors
+      - all:
+          - matches: alternative-branch
+          - inside:
+              all:
+                - kind: if_statement
+                - matches: at-least-4-control-ancestors
+      - inside:
+          all:
+            - not:
+                matches: scope-boundary
+            - not:
+                matches: counted-control-flow
+            - matches: at-least-4-control-ancestors

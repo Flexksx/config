@@ -1,0 +1,17 @@
+id: no-nested-ternary-py
+language: Python
+severity: warning
+message: Nested conditional expression; consider using separate statements.
+rule:
+  kind: conditional_expression
+  has:
+    kind: conditional_expression
+    stopBy:
+      not:
+        kind: parenthesized_expression
+  not:
+    inside:
+      kind: conditional_expression
+      stopBy:
+        not:
+          kind: parenthesized_expression

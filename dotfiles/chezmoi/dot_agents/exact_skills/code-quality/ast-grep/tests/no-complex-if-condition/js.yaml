@@ -1,0 +1,11 @@
+id: no-complex-if-condition-js
+valid:
+  - |
+    if (a && b) { work(); }
+  - if (a && check(b || c)) run();
+  - if (a && ~(b && c)) run();
+invalid:
+  - |
+    if (a && b && c) { work(); }
+  - if (!(a && b && c)) run();
+  - if (a && !(b || c)) run();

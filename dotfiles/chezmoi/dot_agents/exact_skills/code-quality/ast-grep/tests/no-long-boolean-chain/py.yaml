@@ -1,0 +1,20 @@
+id: no-long-boolean-chain-py
+valid:
+  - |
+    result = a and b and c
+  - |
+    result = a and check(b < c < d) and e
+  - |
+    result = a < b \
+        < c < d
+invalid:
+  - |
+    result = a and b and c and d
+  - |
+    result = (a < b < c) or not (d < e < f)
+  - |
+    result = a < b \
+        < c < d < e
+  - |
+    result = (a < b # comment
+        < c < d < e)

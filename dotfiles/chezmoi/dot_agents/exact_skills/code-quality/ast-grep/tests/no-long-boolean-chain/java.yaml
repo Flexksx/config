@@ -1,0 +1,17 @@
+id: no-long-boolean-chain-java
+valid:
+  - |
+    final class Example {
+        boolean run(boolean first, boolean second, boolean third) {
+            return first && second && third;
+        }
+    }
+  - class Example { boolean f() { return a & b & c & d; } }
+invalid:
+  - |
+    final class Example {
+        boolean run(boolean first, boolean second, boolean third, boolean fourth) {
+            return first && (second || third) && fourth;
+        }
+    }
+  - class Example { boolean f() { return (a && b) || !(c && d); } }

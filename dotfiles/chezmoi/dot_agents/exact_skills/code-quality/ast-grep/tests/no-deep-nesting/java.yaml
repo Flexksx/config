@@ -1,0 +1,32 @@
+id: no-deep-nesting-java
+valid:
+  - |
+    final class Example {
+        void run(int value, boolean ready) {
+            if (ready) {
+                for (int index = 0; index < value; index++) {
+                    while (value > 0) {
+                        value--;
+                    }
+                }
+            }
+        }
+    }
+  - class Example { void f() { if (a) { if (b) { if (c) { Runnable f = () -> { if (d) run(); }; } } } } }
+  - class Example { void f() { if (a) { if (b) { if (c) run(); else { if (d) run(); } } } } }
+invalid:
+  - |
+    final class Example {
+        void run(int value, boolean ready) {
+            if (ready) {
+                for (int index = 0; index < value; index++) {
+                    while (value > 0) {
+                        if (value > 1) {
+                            value--;
+                        }
+                    }
+                }
+            }
+        }
+    }
+  - class Example { void f() { if (a) { if (b) { try { run(); } catch (Exception e) {} } } } }

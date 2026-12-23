@@ -1,1 +1,0 @@
-const activate = () => setState("active");

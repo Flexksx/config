@@ -1,0 +1,31 @@
+id: no-complex-if-condition-tsx
+language: Tsx
+severity: warning
+message: This condition has more than two boolean checks; consider extracting a named condition.
+rule:
+  kind: if_statement
+  has:
+    field: condition
+    has:
+      matches: logical-binary
+      has:
+        matches: logical-binary
+        stopBy:
+          not:
+            matches: transparent
+      stopBy:
+        not:
+          matches: transparent
+utils:
+  transparent:
+    any:
+      - kind: parenthesized_expression
+      - kind: unary_expression
+        has:
+          field: operator
+          regex: ^!$
+  logical-binary:
+    kind: binary_expression
+    has:
+      field: operator
+      regex: ^(&&|\|\|)$

@@ -1,0 +1,15 @@
+id: no-comments-tsx
+valid:
+  - |
+    const value = 1;
+  - |
+    /*
+     @license Example
+     */
+    const x = 1;
+invalid:
+  - |
+    const value = 1; // explanation
+  - |
+    /** @license Example */
+    const x = 1;

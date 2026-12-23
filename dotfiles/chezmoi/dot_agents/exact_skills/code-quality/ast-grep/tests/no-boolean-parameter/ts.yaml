@@ -1,0 +1,14 @@
+id: no-boolean-parameter-ts
+valid:
+  - 'function f(value: number) { return value; }'
+  - 'function f(value = (compute(false))) {}'
+  - 'function f({ enabled = false }: { enabled?: boolean }) {}'
+  - 'function f(value: (boolean | string)) {}'
+  - 'function f(...flags: boolean[]) {}'
+invalid:
+  - 'function f(value: boolean) { return value; }'
+  - 'const f = (value = (((false)))) => value;'
+  - 'interface Api { save(confirmed?: boolean): void; }'
+  - 'type Save = (confirmed: ((boolean))) => void;'
+  - 'class Api { constructor(private confirmed = false) {} }'
+  - 'function f(value: boolean): void;'

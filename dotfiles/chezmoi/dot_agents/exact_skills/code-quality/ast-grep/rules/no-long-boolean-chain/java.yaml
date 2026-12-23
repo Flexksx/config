@@ -1,0 +1,107 @@
+id: no-long-boolean-chain-java
+language: Java
+severity: warning
+message: Boolean expression has more than three checks; consider extracting named conditions.
+rule:
+  all:
+    - matches: four-checks
+    - not:
+        inside:
+          matches: logical-binary
+          stopBy:
+            not:
+              matches: transparent
+utils:
+  logical-binary:
+    all:
+      - kind: binary_expression
+      - has:
+          any:
+            - regex: ^\&\&$
+            - regex: ^\|\|$
+          field: operator
+  transparent:
+    any:
+      - kind: parenthesized_expression
+      - all:
+          - kind: unary_expression
+          - has:
+              regex: ^!$
+              field: operator
+  two-checks:
+    matches: logical-binary
+  three-checks:
+    all:
+      - matches: logical-binary
+      - any:
+          - has:
+              any:
+                - matches: two-checks
+                - all:
+                    - matches: transparent
+                    - has:
+                        matches: two-checks
+                        stopBy:
+                          not:
+                            matches: transparent
+              field: left
+          - has:
+              any:
+                - matches: two-checks
+                - all:
+                    - matches: transparent
+                    - has:
+                        matches: two-checks
+                        stopBy:
+                          not:
+                            matches: transparent
+              field: right
+  four-checks:
+    all:
+      - matches: logical-binary
+      - any:
+          - has:
+              any:
+                - matches: three-checks
+                - all:
+                    - matches: transparent
+                    - has:
+                        matches: three-checks
+                        stopBy:
+                          not:
+                            matches: transparent
+              field: left
+          - has:
+              any:
+                - matches: three-checks
+                - all:
+                    - matches: transparent
+                    - has:
+                        matches: three-checks
+                        stopBy:
+                          not:
+                            matches: transparent
+              field: right
+          - all:
+              - has:
+                  any:
+                    - matches: two-checks
+                    - all:
+                        - matches: transparent
+                        - has:
+                            matches: two-checks
+                            stopBy:
+                              not:
+                                matches: transparent
+                  field: left
+              - has:
+                  any:
+                    - matches: two-checks
+                    - all:
+                        - matches: transparent
+                        - has:
+                            matches: two-checks
+                            stopBy:
+                              not:
+                                matches: transparent
+                  field: right

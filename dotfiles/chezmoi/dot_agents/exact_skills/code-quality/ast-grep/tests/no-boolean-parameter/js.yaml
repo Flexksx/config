@@ -1,0 +1,8 @@
+id: no-boolean-parameter-js
+valid:
+  - 'function f({ enabled = false }, [value = false]) {}'
+  - 'function f(value = (compute(false))) {}'
+  - 'const value = false;'
+invalid:
+  - 'const save = (confirmed = false) => confirmed;'
+  - 'function save(confirmed = ((true))) {}'

@@ -1,0 +1,8 @@
+id: no-comments-tsx
+language: Tsx
+severity: warning
+message: Review this comment; consider expressing the intent in code.
+rule:
+  kind: comment
+  not:
+    regex: ^(?://|/\*)\s*(?:eslint(?:-\w+)*\b|@(?:ts-(?:ignore|expect-error|check|nocheck)|jsx\w*|license|preserve)\b|prettier-ignore\b|biome-ignore\b|istanbul ignore\b|#\s*sourceMappingURL=|/\s*<reference\b)

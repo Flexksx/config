@@ -15,7 +15,7 @@
 			"!!**/node_modules",
 			"!!**/test/fixtures",
 			"!!dotfiles/quickshell/apps/*/*.js",
-			"!!**/references/biome.json"
+			"!!**/ts-config/biome.json"
 		]
 	},
 	"formatter": {

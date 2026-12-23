@@ -1,0 +1,8 @@
+id: no-comments-py
+language: Python
+severity: warning
+message: Review this comment; consider expressing the intent in code.
+rule:
+  kind: comment
+  not:
+    regex: "^#(?:![ \t]*/|\\s*(?:noqa\\b|type:\\s*ignore\\b|pyright:|mypy:|ruff:|fmt:|isort:|coverage:|pragma:|coding[:=]))"

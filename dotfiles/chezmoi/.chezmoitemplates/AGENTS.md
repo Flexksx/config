@@ -114,7 +114,7 @@ For coding work, invoke both skills:
 * code-quality for deterministic self-checks.
 
 The code-quality skill provides runnable self-check scripts.
-Run its check entrypoint on the files you changed before you finish.
+Run the skill's documented checks on the files you changed before you finish.
 Review every finding and fix valid issues.
 
 When coding, the go-to preferred paradigms and patterns and paradigms are:

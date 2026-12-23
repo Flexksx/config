@@ -1,0 +1,44 @@
+id: no-complex-if-condition-java
+language: Java
+severity: warning
+message: This condition has more than two boolean checks; consider extracting a named condition.
+rule:
+  all:
+    - kind: if_statement
+    - has:
+        any:
+          - matches: two-logical-binaries
+          - has:
+              matches: two-logical-binaries
+              stopBy: end
+        field: condition
+utils:
+  logical-binary:
+    all:
+      - kind: binary_expression
+      - has:
+          any:
+            - regex: ^\&\&$
+            - regex: ^\|\|$
+          field: operator
+  contains-logical-binary:
+    any:
+      - matches: logical-binary
+      - has:
+          matches: logical-binary
+          stopBy: end
+  branching-logical-binaries:
+    has:
+      all:
+        - matches: contains-logical-binary
+        - precedes:
+            matches: contains-logical-binary
+            stopBy: end
+  two-logical-binaries:
+    any:
+      - all:
+          - matches: logical-binary
+          - has:
+              matches: logical-binary
+              stopBy: end
+      - matches: branching-logical-binaries

@@ -1,0 +1,27 @@
+id: no-complex-if-condition-java
+valid:
+  - |
+    final class Example {
+        void run(boolean first, boolean second) {
+            if (first && second) {
+                check();
+            }
+        }
+
+        void check() {
+        }
+    }
+  - class Example { void f() { if (pair(a && b, c)) run(); } }
+invalid:
+  - |
+    final class Example {
+        void run(boolean first, boolean second, boolean third) {
+            if (first && second && third) {
+                check();
+            }
+        }
+
+        void check() {
+        }
+    }
+  - class Example { void f() { if (pair(a && b, c || d)) run(); } }

@@ -1,0 +1,21 @@
+id: no-empty-block-java
+language: Java
+severity: warning
+message: Empty control-flow block; consider removing it or handling the case explicitly.
+rule:
+  any:
+    - all:
+        - pattern:
+            context: class Example { void f() {} }
+            selector: block
+        - any:
+            - inside:
+                kind: catch_clause
+              not:
+                has:
+                  kind: line_comment, block_comment
+            - inside:
+                kind: try_statement, try_with_resources_statement, finally_clause, if_statement, for_statement, enhanced_for_statement, while_statement, do_statement, synchronized_statement, static_initializer, class_body
+    - pattern:
+        context: class Example { void f() { switch (x) {} } }
+        selector: switch_block

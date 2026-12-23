@@ -1,0 +1,10 @@
+id: no-deep-nesting-js
+valid:
+  - |
+    if (a) { if (b) { if (c) { work(); } } }
+  - if (a) { if (b) { if (c) run(); else if (d) run(); } }
+  - if (a) { if (b) { if (c) { const f = () => { if (d) run(); }; } } }
+invalid:
+  - |
+    if (a) { if (b) { if (c) { if (d) { work(); } } } }
+  - if (a) { if (b) { if (c) run(); else { if (d) run(); } } }

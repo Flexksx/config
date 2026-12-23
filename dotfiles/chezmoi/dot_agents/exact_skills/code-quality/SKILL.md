@@ -1,7 +1,7 @@
 ---
 name: code-quality
 description: >
-  Code quality rules for behavior, unnecessary abstractions, control flow, comments and error handling, with deterministic self-checks in `scripts/cli.py`.
+  Code quality guidance for behavior, unnecessary abstractions, control flow, comments and error handling, with ready-to-run ast-grep search templates and reference configs for Ruff, ty and Biome.
   Use on any coding task, or when asked for a self-check, code review or quality gate.
   Use it even for a one-line change, because skipped checks can miss problems.
   Supports Python, TypeScript, and Java.
@@ -34,31 +34,56 @@ Apply these rules during implementation and review:
 See `references/thin-abstractions.md` for the cost of unnecessary indirection.
 Use judgment: these rules identify review candidates, not automatic fixes.
 
-## Portable tool configurations
+## Project lint and type-check defaults
 
-Copy the starting configurations from `references/ruff.toml`, `references/ty.toml` and `references/biome.json` into a project when requested.
-Adapt them to the project's Python version, source layout, dependencies and existing conventions.
+These reference configs capture Cristian's preferred rules and settings for Ruff, ty and Biome.
+Consult them whenever you set up, change or review one of these tools, even if the user does not mention the configs.
+Use `python-config/ruff.toml` and `python-config/ty.toml` as the Python defaults and `ts-config/biome.json` as the JS/TS default.
+For a new config, start from the reference and adapt it to the project's language versions, source layout and dependencies.
+For an existing config, use the reference to identify relevant gaps while preserving deliberate project choices.
+Do not rewrite an unrelated config during a coding task.
 Match the Biome schema version to the project's installed Biome version.
-These configurations do not replace the self-check entrypoint.
+Run the project's own lint and type-check commands alongside the ast-grep checks.
 
-## Self-check CLI
+## Ast-grep search templates
 
-Run the check on changed files before finishing a coding task.
-Review every finding and fix valid issues.
+This skill ships preconfigured ast-grep templates for finding potential code-quality violations.
+Use the templates as review prompts, not proof of a violation.
+
+### Run all rules
+
+The skill's `sgconfig.yml` loads every bundled rule from `ast-grep/rules/`.
+From the project directory, run:
 
 ```sh
-# Preferred: includes the Python checks that require ruff.
-uv run --project <skill-dir> python <skill-dir>/scripts/cli.py check <paths...>
-
-# Fallback: reports checks with missing runtimes as skipped.
-python3 <skill-dir>/scripts/cli.py check <paths...>
-
-# Incorrect: check requires at least one path.
-# python3 <skill-dir>/scripts/cli.py check
+ast-grep scan -c "$HOME/.agents/skills/code-quality/sgconfig.yml" --report-style short --inspect summary .
 ```
 
-Bun and Java dependencies are required for their respective scanners.
-Use `list` to see rule IDs and `--rule <id>` to select one.
-Use `--fail-on-findings` to fail CI when findings exist.
-See `references/findings-contract.md` for finding fields and exit codes.
-Rule manifests in `scripts/code_quality/rules/*/rule.json` define scanner routing.
+Replace `.` with the changed source paths for a focused check before finishing a coding task.
+Use the scan summary to confirm ast-grep visited the intended files.
+In a config checkout, pass the checkout's `sgconfig.yml` path instead.
+
+### Available rules
+
+| Rule                    | Languages                 | Reports                                                                            |
+| ----------------------- | ------------------------- | ---------------------------------------------------------------------------------- |
+| no-boolean-parameter    | JS, TS, TSX, Java         | Boolean parameter types or literal boolean defaults, as supported by the language. |
+| no-comments             | JS, TS, TSX, Python, Java | Comments other than recognized directives.                                         |
+| no-complex-if-condition | JS, TS, TSX, Java         | If conditions with more than two boolean checks.                                   |
+| no-deep-nesting         | JS, TS, TSX, Java         | Control flow at the fourth nesting level.                                          |
+| no-empty-block          | Java                      | Empty control-flow blocks and initializers.                                        |
+| no-long-boolean-chain   | JS, TS, TSX, Python, Java | Expressions with more than three checks.                                           |
+| no-nested-ternary       | Python, Java              | Nested conditional expressions.                                                    |
+
+Use Ruff for Python boolean parameters, complex conditions, deep nesting and empty exception handlers.
+Use Biome for JS/TS nested ternaries, empty blocks and stateless classes.
+Review thin wrappers and Python stateless classes manually.
+The Java long-chain template counts `&&` and `||`, not bitwise operators.
+
+To run one template, select the rule and language under `ast-grep/rules/<rule-name>/<language>.yaml`.
+
+```sh
+ast-grep scan --rule <skill-dir>/ast-grep/rules/no-boolean-parameter/ts.yaml <paths...>
+```
+
+Run `ast-grep test -c <skill-dir>/sgconfig.yml --skip-snapshot-tests` when editing the templates.

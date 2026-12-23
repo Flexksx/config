@@ -1,0 +1,29 @@
+id: no-boolean-parameter-java
+language: Java
+severity: warning
+message: Boolean parameter; consider separate operations if it selects behavior.
+rule:
+  not:
+    inside:
+      kind: formal_parameters
+      inside:
+        kind: record_declaration
+  any:
+    - kind: formal_parameter
+      has:
+        field: type
+        any:
+          - matches: boolean-type
+          - kind: array_type
+            has:
+              field: element
+              matches: boolean-type
+    - kind: spread_parameter
+      has:
+        matches: boolean-type
+utils:
+  boolean-type:
+    any:
+      - kind: boolean_type
+      - kind: type_identifier
+        regex: ^Boolean$

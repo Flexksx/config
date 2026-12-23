@@ -1,0 +1,126 @@
+id: no-long-boolean-chain-py
+language: Python
+severity: warning
+message: Boolean expression has more than three checks; consider extracting named conditions.
+rule:
+  all:
+    - matches: at-least-four-checks
+    - not:
+        inside:
+          matches: boolean-operation
+          stopBy:
+            not:
+              matches: transparent
+utils:
+  boolean-operation:
+    kind: boolean_operator
+  transparent:
+    kind: parenthesized_expression, not_operator
+  at-least-two-checks:
+    any:
+      - all:
+          - kind: comparison_operator
+          - has:
+              nthChild:
+                position: 3
+                ofRule:
+                  not:
+                    kind: comment, line_continuation
+      - all:
+          - matches: boolean-operation
+  at-least-three-checks:
+    any:
+      - all:
+          - kind: comparison_operator
+          - has:
+              nthChild:
+                position: 4
+                ofRule:
+                  not:
+                    kind: comment, line_continuation
+      - all:
+          - matches: boolean-operation
+          - has:
+              any:
+                - matches: at-least-two-checks
+                - all:
+                    - matches: transparent
+                    - has:
+                        matches: at-least-two-checks
+                        stopBy:
+                          not:
+                            matches: transparent
+              field: right
+      - all:
+          - matches: boolean-operation
+          - has:
+              any:
+                - matches: at-least-two-checks
+                - all:
+                    - matches: transparent
+                    - has:
+                        matches: at-least-two-checks
+                        stopBy:
+                          not:
+                            matches: transparent
+              field: left
+  at-least-four-checks:
+    any:
+      - all:
+          - kind: comparison_operator
+          - has:
+              nthChild:
+                position: 5
+                ofRule:
+                  not:
+                    kind: comment, line_continuation
+      - all:
+          - matches: boolean-operation
+          - has:
+              any:
+                - matches: at-least-three-checks
+                - all:
+                    - matches: transparent
+                    - has:
+                        matches: at-least-three-checks
+                        stopBy:
+                          not:
+                            matches: transparent
+              field: right
+      - all:
+          - matches: boolean-operation
+          - has:
+              any:
+                - matches: at-least-two-checks
+                - all:
+                    - matches: transparent
+                    - has:
+                        matches: at-least-two-checks
+                        stopBy:
+                          not:
+                            matches: transparent
+              field: left
+          - has:
+              any:
+                - matches: at-least-two-checks
+                - all:
+                    - matches: transparent
+                    - has:
+                        matches: at-least-two-checks
+                        stopBy:
+                          not:
+                            matches: transparent
+              field: right
+      - all:
+          - matches: boolean-operation
+          - has:
+              any:
+                - matches: at-least-three-checks
+                - all:
+                    - matches: transparent
+                    - has:
+                        matches: at-least-three-checks
+                        stopBy:
+                          not:
+                            matches: transparent
+              field: left

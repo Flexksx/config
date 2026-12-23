@@ -1,1 +1,0 @@
-result = a and b and c and d

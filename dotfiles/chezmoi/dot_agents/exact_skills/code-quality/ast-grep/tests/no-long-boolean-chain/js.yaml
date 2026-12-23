@@ -1,0 +1,10 @@
+id: no-long-boolean-chain-js
+valid:
+  - |
+    const result = a && b && c;
+  - const result = a && call(b || c) && d;
+invalid:
+  - |
+    const result = a && b && c && d;
+  - const result = (a && b) || !(c && d);
+  - const result = call(a && b && c && d);

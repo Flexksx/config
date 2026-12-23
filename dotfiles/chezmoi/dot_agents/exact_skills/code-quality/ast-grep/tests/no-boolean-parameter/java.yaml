@@ -1,0 +1,13 @@
+id: no-boolean-parameter-java
+valid:
+  - 'class Example { int find(String identifier, int limit) { return limit; } }'
+  - 'class Example { boolean active = false; }'
+  - 'class Example { void save(java.lang.Boolean confirmed) {} }'
+  - 'record Example(boolean active, Boolean boxed) {}'
+invalid:
+  - 'class Example { int find(String identifier, boolean active) { return active ? 1 : 0; } }'
+  - 'class Example { Example(Boolean active) {} }'
+  - 'class Example { void save(boolean[] confirmed) {} }'
+  - 'class Example { void save(Boolean... confirmed) {} }'
+  - 'class Example { void save(boolean confirmed[]) {} }'
+  - 'class Example { Predicate<Boolean> check = (Boolean value) -> value; }'

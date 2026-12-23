@@ -12,6 +12,7 @@ eval:
     nix eval --raw .#nixosConfigurations.nixos.config.system.build.toplevel.drvPath
 
 ci:
+    ast-grep test -c {{_root}}/dotfiles/chezmoi/dot_agents/exact_skills/code-quality/sgconfig.yml --skip-snapshot-tests
     alejandra -c {{_root}}
     deadnix --fail {{_root}}
     statix check {{_root}}

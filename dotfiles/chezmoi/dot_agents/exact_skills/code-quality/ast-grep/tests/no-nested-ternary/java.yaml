@@ -1,0 +1,16 @@
+id: no-nested-ternary-java
+valid:
+  - |
+    final class Example {
+        int choose(boolean ready, int value) {
+            return ready ? value : 0;
+        }
+    }
+invalid:
+  - |
+    final class Example {
+        int choose(boolean ready, boolean fast, int value) {
+            return ready ? value : fast ? 1 : 0;
+        }
+    }
+  - 'class Example { int result = a ? b : call(c ? d : e); }'

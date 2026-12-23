@@ -1,0 +1,7 @@
+id: no-boolean-parameter-tsx
+valid:
+  - 'const View = ({ enabled }: { enabled: boolean }) => <div>{String(enabled)}</div>;'
+  - 'const View = (count: number) => <div>{count}</div>;'
+invalid:
+  - 'const View = (enabled: boolean) => <div>{String(enabled)}</div>;'
+  - 'const View = (enabled = ((false))) => <div>{String(enabled)}</div>;'

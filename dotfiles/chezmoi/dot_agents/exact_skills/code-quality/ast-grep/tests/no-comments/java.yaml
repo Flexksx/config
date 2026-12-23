@@ -1,0 +1,21 @@
+id: no-comments-java
+valid:
+  - |
+    final class Example {
+        int calculate(int value, int factor) {
+            return value * factor;
+        }
+    }
+  - class Example { /* Copyright 2025 Example */ }
+invalid:
+  - |
+    final class Example {
+        int calculate(int value, int factor) {
+            // multiply the value
+            return value * factor;
+        }
+    }
+  - |-
+    class Example { /*
+     Copyright 2025 Example
+     */ }

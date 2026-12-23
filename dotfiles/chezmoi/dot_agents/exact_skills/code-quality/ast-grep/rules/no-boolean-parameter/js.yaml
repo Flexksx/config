@@ -1,0 +1,18 @@
+id: no-boolean-parameter-js
+language: JavaScript
+severity: warning
+message: Boolean parameter; consider separate operations if it selects behavior.
+rule:
+  kind: assignment_pattern
+  inside:
+    kind: formal_parameters
+  has:
+    field: right
+    any:
+      - kind: true, false
+      - kind: parenthesized_expression
+        has:
+          kind: true, false
+          stopBy:
+            not:
+              kind: parenthesized_expression

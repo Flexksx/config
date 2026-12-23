@@ -1,0 +1,41 @@
+id: no-empty-block-java
+valid:
+  - |
+    final class Example {
+        void load(String location, boolean ready) {
+            if (ready) {
+                read(location);
+            }
+            try {
+                read(location);
+            } catch (RuntimeException error) {
+                report(error);
+            }
+        }
+
+        void read(String location) {
+        }
+
+        void report(RuntimeException error) {
+        }
+    }
+  - class Example { void f() {} }
+  - class Example { void f() { try { run(); } catch (Exception e) { /* intentionally ignored */ } } }
+invalid:
+  - |
+    final class Example {
+        void load(String location) {
+            try {
+                read(location);
+            } catch (RuntimeException error) {
+            }
+        }
+
+        void read(String location) {
+        }
+    }
+  - class Example { static {} }
+  - class Example { {} }
+  - class Example { void f() { switch (x) {} } }
+  - class Example { void f() { if (x) { /* no statements */ } } }
+  - class Example { void f() { try (var input = open()) {} } }
