@@ -1,22 +1,9 @@
 {...}: {
   flake.modules.homeManager.home-packages = {
     pkgs,
-    inputs,
     inputPackages,
-    lib,
     ...
   }: let
-    unstable = import inputs.nixpkgs-unstable {
-      system = pkgs.stdenv.hostPlatform.system;
-      config = {
-        allowUnfree = true;
-        allowUnfreePredicate = pkg:
-          builtins.elem (lib.getName pkg) [
-            "obsidian"
-          ];
-      };
-    };
-
     musicPackages = with pkgs; [
       mpd
       mpc
@@ -36,7 +23,7 @@
       gpu-screen-recorder
 
       google-chrome
-      unstable.obsidian
+      obsidian
       libreoffice-qt
       onlyoffice-desktopeditors
       postman
@@ -45,7 +32,7 @@
       nautilus
       bitwarden-cli
       inputPackages.zen-browser.default
-      unstable.awww
+      awww
       quickshell
       vicinae
 
@@ -54,7 +41,7 @@
       gnome-characters
       luminance
       waypaper
-      unstable.nwg-displays
+      nwg-displays
       pavucontrol
       icon-library
       libappindicator

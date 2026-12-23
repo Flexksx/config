@@ -12,26 +12,20 @@ in {
 
   flake.modules.homeManager.ai-agents = {
     pkgs,
-    inputs,
     inputPackages,
     ...
-  }: let
-    unstable = import inputs.nixpkgs-unstable {
-      system = pkgs.stdenv.hostPlatform.system;
-      config.allowUnfree = true;
-    };
-  in {
+  }: {
     config = {
       home.packages = [
         inputPackages.claude-code.claude-code
         inputPackages.codex-cli-nix.default
-        unstable.github-copilot-cli
+        pkgs.github-copilot-cli
         inputPackages.opencode.opencode
         inputPackages.pi.pi
         inputPackages.antigravity-nix.default
         inputPackages.antigravity-nix.google-antigravity-cli
         pkgs.nodejs
-        unstable.bun
+        pkgs.bun
       ];
     };
   };

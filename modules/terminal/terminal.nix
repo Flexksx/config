@@ -10,11 +10,9 @@ in {
     config,
     lib,
     pkgs,
-    inputs,
     inputPackages,
     ...
   }: let
-    pkgs-unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
     cfg-script = pkgs.writeShellScriptBin "cfg" (builtins.readFile ../../dotfiles/scripts/cfg.sh);
     power-script = pkgs.writeShellScriptBin "power" (builtins.readFile ../../dotfiles/scripts/power.sh);
   in {
@@ -75,7 +73,7 @@ in {
       zoxide
       atuin
       neovim
-      pkgs-unstable.zellij
+      zellij
     ];
 
     home.sessionVariables = {
@@ -96,7 +94,7 @@ in {
 
       ghostty = {
         enable = true;
-        package = pkgs-unstable.ghostty;
+        package = pkgs.ghostty;
       };
     };
   };

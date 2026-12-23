@@ -1,10 +1,5 @@
 {...}: {
-  flake.modules.nixos-rog.cpu = {
-    inputs,
-    pkgs,
-    ...
-  }: let
-    asusctl = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system}.asusctl;
+  flake.modules.nixos-rog.cpu = {pkgs, ...}: let
     rogControlCenterStartup = pkgs.writeShellApplication {
       name = "rog-control-center-startup";
       runtimeInputs = with pkgs; [systemd ripgrep];
@@ -15,7 +10,7 @@
 
     services.asusd = {
       enable = true;
-      package = asusctl;
+      package = pkgs.asusctl;
     };
     services.scx-loader = {
       enable = true;
@@ -29,7 +24,7 @@
       after = ["graphical-session.target"];
       serviceConfig = {
         ExecStartPre = "${rogControlCenterStartup}/bin/rog-control-center-startup";
-        ExecStart = "${asusctl}/bin/rog-control-center";
+        ExecStart = "${pkgs.asusctl}/bin/rog-control-center";
       };
     };
   };

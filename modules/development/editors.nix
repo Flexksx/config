@@ -1,9 +1,9 @@
 {...}: {
-  flake.modules.homeManager.editors = {unstable, ...}: {
+  flake.modules.homeManager.editors = {pkgs, ...}: {
     programs.vscode = {
       enable = true;
       # X11 keeps subpixel font smoothing, which Chromium turns off on Wayland.
-      package = unstable.vscode.override {commandLineArgs = "--ozone-platform=x11";};
+      package = pkgs.vscode.override {commandLineArgs = "--ozone-platform=x11";};
     };
   };
 }

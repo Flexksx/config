@@ -1,19 +1,16 @@
 {...}: {
   flake.modules.nixos.fonts = {
     pkgs,
-    inputs,
     inputPackages,
     ...
-  }: let
-    pkgs-unstable = inputs.nixpkgs-unstable.legacyPackages.${pkgs.stdenv.hostPlatform.system};
-  in {
+  }: {
     fonts = {
       enableDefaultPackages = true;
 
       packages = with pkgs; [
         noto-fonts
         noto-fonts-cjk-sans
-        pkgs-unstable.nerd-fonts.jetbrains-mono
+        nerd-fonts.jetbrains-mono
         fira
         noto-fonts-color-emoji
         font-awesome
