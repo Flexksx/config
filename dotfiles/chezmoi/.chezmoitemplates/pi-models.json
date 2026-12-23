@@ -206,6 +206,21 @@
               "allow_fallbacks": false
             }
           }
+        },
+        "moonshotai/kimi-k3.1-pro": {
+          "maxTokens": 65536
+        },
+        "moonshotai/kimi-k3.1-pro:batch": {
+          "maxTokens": 65536
+        },
+        "moonshotai/kimi-k3.1-pro:tee": {
+          "maxTokens": 65536
+        },
+        "~moonshotai/kimi-pro-latest": {
+          "maxTokens": 65536
+        },
+        "~moonshotai/kimi-pro-latest:tee": {
+          "maxTokens": 65536
         }
       }
     }
