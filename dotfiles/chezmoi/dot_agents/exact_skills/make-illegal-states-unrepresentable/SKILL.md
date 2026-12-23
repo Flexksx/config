@@ -27,6 +27,7 @@ Start from caller behavior, not the current type.
 - **Determine:** Name the decision.
 - **Look for:** Find repeated checks in operations, guards, or input checks.
   Look for an explicit rule in the requirements.
+  Use the [code-investigation skill](../code-investigation/SKILL.md#choose-the-search-by-the-clue) to find callers and guards.
 - **Method:** For each check, name the action it permits or blocks.
   If you start from a requirement, name the use cases subject to it.
   Separate business rules from checks for malformed input.
