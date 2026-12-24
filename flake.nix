@@ -35,8 +35,9 @@
     yazi.url = "github:sxyazi/yazi";
 
     hyprland.url = "github:hyprwm/Hyprland/v0.57.2";
+    # pinned: 244cf683 is the last rev compatible with hyprland v0.57.2
     hypr-dynamic-cursors = {
-      url = "github:VirtCode/hypr-dynamic-cursors";
+      url = "github:VirtCode/hypr-dynamic-cursors/244cf683175f43c4144c8131972b810deaa7b977";
       inputs.hyprland.follows = "hyprland";
     };
 
