@@ -22,7 +22,7 @@ show_help() {
 	echo "  uflk       - Update lock + Rebuild NixOS"
 	echo "  all [-u]   - Rebuild both; -u syncs config first"
 	echo "  clean      - Garbage collect old generations"
-	echo "  rshl       - Restart noctalia-shell"
+	echo "  rshl       - Restart noctalia"
 }
 
 case "${1:-}" in

@@ -57,6 +57,7 @@ in {
     home.packages = with pkgs; [
       satty
       hyprshot
+      hyprland-preview-share-picker
     ];
 
     home.sessionVariables = {

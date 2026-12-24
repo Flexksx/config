@@ -1,24 +1,9 @@
 local mod = "SUPER"
 
-local function ipc(v4, v5)
-	local parts = {}
-	if v4 then
-		parts[#parts + 1] = "noctalia-shell ipc call " .. v4 .. " 2>/dev/null"
-	end
-	if v5 then
-		parts[#parts + 1] = "noctalia msg " .. v5 .. " 2>/dev/null"
-	end
-	return table.concat(parts, "; ")
-end
-
-local function bind_mod_exec(key, cmd)
-	hl.bind(mod .. " + " .. key, hl.dsp.exec_cmd(cmd))
-end
-
 local noctalia_binds = {
-	{ "I", ipc("sessionMenu toggle", "panel-toggle session") },
-	{ "M", ipc("lockScreen lock", "session lock") },
+	{ "I", "noctalia msg panel-toggle session" },
+	{ "M", "noctalia msg session lock" },
 }
 for _, bind in ipairs(noctalia_binds) do
-	bind_mod_exec(bind[1], bind[2])
+	hl.bind(mod .. " + " .. bind[1], hl.dsp.exec_cmd(bind[2]))
 end
