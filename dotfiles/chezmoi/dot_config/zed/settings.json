@@ -7,8 +7,27 @@
   "use_display_p3": false,
   "text_rendering_mode": "platform_default",
   "project_panel": {
-    "dock": "right"
+    "dock": "right",
+    "hide_hidden": true
   },
+  "hidden_files": [
+    "**/.eslintcache",
+    "**/.hypothesis",
+    "**/.import_linter_cache",
+    "**/.mypy_cache",
+    "**/.pytest_cache",
+    "**/.ruff_cache",
+    "**/.rumdl_cache",
+    "**/.svelte-kit",
+    "**/.tox",
+    "**/.nox",
+    "**/.venv",
+    "**/__pycache__",
+    "**/node_modules",
+    "**/*.pyc",
+    "**/*.pyo",
+    "**/*.tsbuildinfo"
+  ],
   "outline_panel": {
     "dock": "right"
   },
