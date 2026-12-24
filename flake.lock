@@ -1568,11 +1568,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1797767566,
-        "narHash": "sha256-uSqMtxesDQ206H1CE+usq84bKzM3anfdJejfjffRCRo=",
+        "lastModified": 1798122075,
+        "narHash": "sha256-XeAXODJywbIUg1kUK8UWzotVxD1M13x312Km2ruEyJM=",
         "owner": "sxyazi",
         "repo": "yazi",
-        "rev": "cc02615c7cfba9371273e16b911bfa0776f55a16",
+        "rev": "1c46bfbb6a39db1364c96661c47e79a1b739abf0",
         "type": "github"
       },
       "original": {
@@ -1587,11 +1587,11 @@
         "nixpkgs": "nixpkgs_13"
       },
       "locked": {
-        "lastModified": 1798091420,
-        "narHash": "sha256-MH728Bgecfa14uO8Yx29T/C2mbCBAB8uaiDUQ5PBTMM=",
+        "lastModified": 1798123618,
+        "narHash": "sha256-98XLyk/pMRWQTxp8QLXclya7BVyh93wDihsD/ldkYVE=",
         "owner": "0xc000022070",
         "repo": "zen-browser-flake",
-        "rev": "d7fd4a6a95de1dace171ea732fd7a32f6d51f1fe",
+        "rev": "69251743bd1dba9b347f2017d9c5d43ec271854f",
         "type": "github"
       },
       "original": {
