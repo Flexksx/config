@@ -22,7 +22,10 @@ Generic best practice is always mandatory: YAGNI, SOLID and KISS.
 2. For a feature, identify its business logic, rules and constraints, then design and model an implementation within the existing architecture.
    Use the guidance below to evaluate the design, keeping the implementation and feature scope proportionate.
    Ask for approval before introducing a deployable service or moving data ownership across service boundaries.
-3. Implement the design using the relevant language and code-quality skills, following the existing architecture and conventions.
+3. Before implementing a new or changed public contract, name its valid inputs, transitions and outcomes in domain terms.
+   Load [make-illegal-states-unrepresentable](../make-illegal-states-unrepresentable/SKILL.md) when cases require different data or operations, callers handle an expected rejection, or distinct domain concepts share a primitive and can be swapped.
+   Use the signatures to express the rules before writing the implementation.
+4. Implement the design using the relevant language and code-quality skills, following the existing architecture and conventions.
 
 ## Supporting guidance
 
@@ -136,11 +139,13 @@ Exceptions: module-level docstrings and pragma annotations.
 
 **Fail explicitly.**
 
-Throw domain exceptions.
-
-Never return `null` to signal failure.
-
-Never swallow errors silently.
+- Rule out impossible calls through narrower input types when the type checker can enforce the precondition.
+- Parse external input into domain types at the boundary and reject malformed input there.
+- Return a named outcome for an expected business rejection, such as insufficient funds.
+  The operation is valid to call, but a business rule determines the result.
+- Handle infrastructure failures at the boundary that owns the effect.
+  Propagate unexpected failures with their cause unless the boundary can recover.
+  Do not use `null` to signal failure or swallow an error.
 
 ### Inheritance
 

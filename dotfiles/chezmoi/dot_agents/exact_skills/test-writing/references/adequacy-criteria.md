@@ -176,28 +176,14 @@ extra tests in the cross product mostly re-test the same interaction.
 > Myers, *The Art of Software Testing*, ch. 2.
 
 **Condition.**
-For every failure mode named in the contract there is one test that triggers it
-and asserts four things: the exact error type, the part of the message or code
-that callers branch on, that state did not change, and that the happy path does
-not raise it.
-Ratio of tested failure modes to documented failure modes must be 1.
+For every runtime failure mode in the contract, exercise it and assert the exact result variant or exception type, the caller-visible payload, and the promised state and effects after failure.
+Exercise a successful call as well.
+For a forbidden case the signature excludes, use the type checker rather than a cast to exercise it at runtime.
 
 **Why.**
-A thrown error is a return value with a different shape.
-An untested error path rots into the wrong type, a swallowed cause, or a partial
-write, and no test notices.
+An untested failure path can change the rejection, lose a cause, or leave a partial write without anyone noticing.
 
-```python
-# counter-example: passes if it throws for any reason, including a typo in the test
-with raises(Exception):
-    account.withdraw(999)
-
-# example: pins type, payload, and that the failure left no damage
-account = Account(balance=100)
-with raises(InsufficientFunds, match="balance 100, requested 999"):
-    account.withdraw(999)
-assert account.balance == 100
-```
+See [Testing the contract](../SKILL.md#testing-the-contract-not-just-the-logic) for a withdrawal rejection example.
 
 ## Property-based testing
 

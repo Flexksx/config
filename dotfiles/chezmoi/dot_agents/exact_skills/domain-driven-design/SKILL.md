@@ -57,6 +57,9 @@ and value object in the scope where it is part of a single transaction.
 Value objects are immutable and their main use case
 is enforcing and guaranteeing business invariants.
 
+A distinct identifier type prevents argument mix-ups; it does not prove the identifier meets a value constraint.
+Use [distinct types](../make-illegal-states-unrepresentable/SKILL.md#give-distinct-concepts-distinct-types) for the former and enforce the latter at construction.
+
 **Smells:**
 
 - Repeated validation all over the codebase on primitive-typed fields may indicate

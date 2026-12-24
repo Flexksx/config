@@ -111,22 +111,19 @@ let totalPrice = $derived(basePrice * (1 + taxRate));
 
 ## Render by case
 
-The code that draws components should almost always read like a series of `switch` cases.
-If it needs an `if`/`else` chain to decide which components to draw, move those decisions into the business logic or the checks that establish valid UI state.
-Presentation takes the resulting state and draws its case.
+Let the view render the case it receives and forward user actions.
+Keep business decisions in the domain or use case, not in the view or view model.
+When rendering reconstructs state from flags, derive a view model with the data and actions available to each case.
+Keep the derivation pure and do not store a copy of the underlying state.
+For closed UI states, [check every case](../make-illegal-states-unrepresentable/SKILL.md#check-every-case-of-a-closed-type) when deriving the view model.
+Keep simple display conditions in the view.
+Extract the projection when multiple views share it or its UI decisions need tests without a renderer.
 
 ## Handling data and Resources
 
 Follow the design principles and workflow in [software-engineering](../software-engineering/SKILL.md) when designing frontend code.
 Inspect the existing architecture and place business rules, UI state and external effects within their respective boundaries.
 Keep each layer responsible for its own data and resources, and follow the existing architecture rather than adding layers without need.
-
-Keep in mind that frameworks like Vue and Svelte are really close to a MVVM architecture.
-The `<script>` tag is responsible for the view model and the `<template>` tag is responsible for the view.
-It is important to keep in mind the philosophy of the MVVM pattern, that says that the UI is a function of state, f(S) = UI.
-The code should be declarative and clear to understand.
-
-Also, many frontend frameworks benefit from tree shaking, which is also facilitated by the use of clear separation of concerns.
 
 Typical layers for a frontend application are:
 

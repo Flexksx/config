@@ -66,8 +66,8 @@ Also empty, single-element, exactly-at-limit, one-over-limit.
 **Decision tables** — enumerate combinations of independent conditions and the
 expected outcome, then drop rows that are impossible or provably equivalent.
 
-**State transition testing** — for stateful units, test legal transitions and
-attempted illegal ones (the illegal ones find more bugs).
+**State transition testing:** Test legal transitions and any forbidden transitions the runtime API still accepts as inputs.
+Use the type checker to verify statically excluded calls instead of bypassing types in runtime tests.
 
 **Pairwise / combinatorial** — with many independent parameters, full
 cross-product is exponential and mostly redundant; cover all pairs instead.
@@ -133,23 +133,26 @@ For each thrown exception, assert:
 - That state is unchanged when the call fails — no partial writes, no leaks.
 - That the happy path does *not* raise it.
 
-Same rule for error returns: `Result`/`Either`/error codes/`None` need the
-failing variant asserted, with its content, not just "not ok".
+For [expected business rejections](../make-illegal-states-unrepresentable/SKILL.md#return-expected-rejections-as-outcomes), assert the exact outcome and the payload the caller uses, not just "not ok".
+Assert that a rejected operation leaves state unchanged and requests no effects, when those are part of the contract.
+Test malformed external inputs at the parser or adapter that accepts them.
 
 Untested throws rot into the wrong type, a swallowed cause, or a guard someone
 deleted without a single test failing.
 
-```text
-# counter-example — passes if it throws for any reason, including a typo in the test
-def test_withdraw_fails():
-    with pytest.raises(Exception):
-        account.withdraw(999)
-
-# example — pins type, message, and that the failure left no damage
-def test_withdraw_over_balance_raises_insufficient_funds():
+```python
+# Avoid: any non-success variant passes, even if the rejection is wrong.
+def test_withdraw_fails() -> None:
     account = Account(balance=100)
-    with pytest.raises(InsufficientFunds, match="balance 100, requested 999"):
-        account.withdraw(999)
+    assert not isinstance(account.withdraw(999), WithdrawalSucceeded)
+
+# Prefer: pin the rejection, caller-visible amounts and unchanged balance.
+def test_withdraw_over_balance_returns_insufficient_funds() -> None:
+    account = Account(balance=100)
+
+    outcome = account.withdraw(999)
+
+    assert outcome == InsufficientFunds(available=100, requested=999)
     assert account.balance == 100
 ```
 

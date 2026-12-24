@@ -1,8 +1,9 @@
 ---
 name: make-illegal-states-unrepresentable
 description: >
-  Model valid states and transitions so public APIs exclude forbidden combinations.
-  Use when designing or reviewing lifecycle states, related flags, status-dependent fields, or conditional component props.
+  Type-driven modeling for states, transitions and operation outcomes so public APIs exclude forbidden combinations.
+  Use when designing or reviewing lifecycle states, related flags, status-dependent fields, conditional component props,
+  expected business rejections, or distinct domain concepts sharing a primitive.
   Use even without a named type if callers repeatedly guard against impossible cases.
   Run explicitly with `/skill:make-illegal-states-unrepresentable`.
   Do not use for module layout or architecture; use software-engineering instead.
@@ -17,8 +18,8 @@ Let callers switch on the state instead of inferring it from flags and optional 
 
 ## Procedure
 
-The business rules must permit the state.
-At least one use case must distinguish it from other states.
+The business rules must permit the case.
+At least one use case must distinguish it from other cases.
 
 ### 1. Find the business rule
 
@@ -46,6 +47,8 @@ Name the cases in business terms before writing types.
   Include in-progress cases when callers behave differently during an operation.
 - **Method:** Walk each use case from its starting state through its actions and outcomes.
   Group cases with the same rules and behavior.
+  Group facts that can coexist in a record or tuple (product type).
+  Use a union (sum type) for mutually exclusive cases.
   Keep independent dimensions separate instead of listing every combination of fields.
 - **Artifact:** Record one entry per case: business name, required data and types, caller behavior, and allowed transitions.
   For each transition, list its trigger, preconditions, and destination.
@@ -65,8 +68,10 @@ Reuse an existing type if it already enforces the rule.
   For each rule, cite a call site or a compiler check as evidence.
   For each runtime check, record the fact to verify and the code responsible.
 - **Pass:** The contract requires each case's data and restricts transitions to eligible states.
-  Callers use the modeled distinction without repeating its checks.
-  The boundary checks any remaining facts.
+  Callers handle closed variants exhaustively without repeating the modeled checks.
+  Run the project's type checker or compiler on affected callers.
+  For a new static guarantee, verify a representative forbidden call or omitted case fails the check, without leaving broken code in the project.
+  Runtime checks stay with the boundary or domain operation that has the facts to enforce them.
 
 The [table selection example](#model-table-row-selection) traces a rule from callers to the contract.
 
@@ -89,12 +94,41 @@ Confirm each finding against actual callers and rules before replacing the repre
 
 ### Parse, don't validate
 
-If a constructor or operation throws several domain exceptions, inspect its input type.
-Can callers pass an illegal case?
-If a type can rule out the case, narrow the input instead of accepting it and throwing.
-Parse raw input once and reject invalid values.
-Return a type with the guarantee so callers can drop the same check.
-Keep runtime checks for changing facts, such as stock availability at commit time.
+When a guard checks a precondition already known to the caller, narrow the signature if the type can carry that fact.
+Parse untrusted inputs once at the entry point that accepts them, including requests, messages and stored records.
+Return a type that carries the guarantee, not a boolean that leaves the caller holding raw input.
+Do not use a cast or a brand to claim an invariant before checking it.
+Keep runtime checks for facts the type cannot prove, such as the current balance or stock availability at commit time.
+
+### Give distinct concepts distinct types
+
+When two domain concepts share a primitive and callers can swap them, give each concept a distinct type.
+For example, a user ID and an item ID should not be interchangeable at an ownership transfer call.
+Use Python `NewType`, a TypeScript brand, or separate Java record wrappers.
+Python `NewType` and TypeScript brands distinguish concepts to the type checker but do not validate values at runtime.
+If the concept has a value constraint, enforce it in a parser or value object at construction.
+Keep primitives for values with no relevant domain distinction.
+
+### Return expected rejections as outcomes
+
+Distinguish an impossible call from a valid call with a negative business outcome.
+Only a pending request can be approved, so approval takes the pending variant.
+Withdrawing a valid amount is a valid call, even when the balance is too low.
+Return either `WithdrawalSucceeded` with the updated balance or `InsufficientFunds` with the available and requested amounts.
+Do not throw for this branch or encode it as a success flag alongside optional fields.
+Leave transport responses and infrastructure failures to the caller at the boundary.
+Do not introduce a result abstraction for an operation with one outcome.
+
+### Check every case of a closed type
+
+Make the type checker reject a dispatch when it omits a variant of a closed type.
+Do not add a catch-all that silently handles future cases.
+
+- **Python 3.11+:** Narrow a union with `match` or `isinstance` and pass the remaining value to `typing.assert_never`.
+- **TypeScript:** Switch on the discriminant and assign the remaining value to a variable of type `never` or pass it to a function that accepts `never`.
+- **Java 21+:** Switch over an enum or sealed hierarchy with a switch expression and no `default`.
+
+Use an explicit fallback for an intentionally open input, or parse it into a closed type before dispatch.
 
 ### Use distinct variants and typed transitions
 

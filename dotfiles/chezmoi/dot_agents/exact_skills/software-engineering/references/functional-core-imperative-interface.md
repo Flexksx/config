@@ -5,12 +5,15 @@ This boundary works alongside other architectures, including domain-driven desig
 
 ## Functional core
 
+Callers should be able to evaluate a domain decision without setting up infrastructure.
+
 - Model domain concepts as immutable values and entities.
   A new version of an entity keeps its identity while carrying its new state.
 - Make domain operations return new values instead of mutating existing objects or collections.
   Use immutable nested values too, because a frozen object can still contain mutable objects.
 - Keep domain rules and invariants inside the domain model or pure domain functions.
-  Reject invalid transitions explicitly.
+  Accept only eligible source types when the contract can express eligibility.
+  Return a named rejection when a valid call fails a business rule at runtime.
 - Make results depend only on explicit inputs.
   Pass in values such as the current time or generated identifiers instead of reading them inside domain logic.
 - Keep repositories, network calls, logging, and other side effects out of the core.
@@ -18,8 +21,11 @@ This boundary works alongside other architectures, including domain-driven desig
 
 ## Imperative interface
 
+The shell turns a domain decision into an observable result.
+
 - Load external state and resolve environmental inputs before calling the core.
-- Pass the resulting values to the core, then persist or publish its results.
+  Parse raw inputs into domain values before passing them to the core.
+- Translate domain outcomes for the caller, persist returned changes, and carry out effects described by the result.
 - Keep orchestration thin and leave domain decisions in the core.
 - Handle missing data, failed writes, and concurrency at the boundary.
   Do not report success when persistence fails.
@@ -99,6 +105,8 @@ Test domain rules directly with values and expected results, without a database 
 Test the shell separately for orchestration and failures at its external boundaries.
 
 ## Failure modes
+
+Review both the decision and the effects that follow it.
 
 - **Shallow immutability:** A frozen object or record holds a mutable collection or mutable child.
   Use immutable children and defensive copies at boundaries.

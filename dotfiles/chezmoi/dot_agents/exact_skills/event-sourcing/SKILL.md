@@ -1,7 +1,7 @@
 ---
 name: event-sourcing
 description: >
-  Event sourcing rules for append-only streams, decide and evolve functions, expected stream
+  Event sourcing rules for append-only streams, `decide` and `evolve` functions, expected stream
   versions, projections, and replay.
   Use when designing or changing an event-sourced aggregate, event store, snapshot, or projection,
   even if the request only describes rebuilding state from stored events.
@@ -27,7 +27,7 @@ It stores the state together with the stream version it reflects, and it is neve
 Name the two functions `decide` and `evolve`, as in the Decider pattern.
 
 ```java
-List<EnglishAuctionEvent> decide(EnglishAuctionState state, EnglishAuctionCommand command)
+EnglishAuctionDecision decide(EnglishAuctionState state, EnglishAuctionCommand command)
 EnglishAuctionState evolve(EnglishAuctionState state, EnglishAuctionEvent event)
 ```
 
@@ -35,6 +35,8 @@ EnglishAuctionState evolve(EnglishAuctionState state, EnglishAuctionEvent event)
 Pass the time and every other external value in through the command.
 `evolve` applies one event to the state and never throws.
 Put the rules of the aggregate in `decide`.
+If a valid command can be rejected, return either the events to append or a [named rejection](../make-illegal-states-unrepresentable/SKILL.md#return-expected-rejections-as-outcomes).
+Do not use an exception or an empty event list to signal rejection.
 The state type does not check invariants in its constructor, because `evolve` must never throw.
 
 ## Event and command names
@@ -57,7 +59,9 @@ A generic interface such as `Decider<State, Command, Event>` lets the compiler r
 ## Event store
 
 Append events with the expected stream version.
-If the version conflicts, another writer appended first: reload the stream, call `decide` again and append again.
+If the version conflicts, another writer appended first.
+Reload the stream and call `decide` again.
+Append only if the new decision accepts the command.
 An event row has one field per stored column: stream id, version, event type, payload, recorded time.
 
 ## Projections and replay

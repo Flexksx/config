@@ -1,7 +1,7 @@
 ---
 name: code-quality
 description: >
-  Code quality guidance for behavior, unnecessary abstractions, control flow, comments and error handling, with ready-to-run ast-grep search templates and reference configs for Ruff, ty and Biome.
+  Code quality guidance for behavior, unnecessary abstractions, control flow, comments and error handling, with ast-grep search templates wired through `sgconfig.yml` and reference configs for Ruff, ty and Biome.
   Use on any coding task, or when asked for a self-check, code review or quality gate.
   Use it even for a one-line change, because skipped checks can miss problems.
   Supports Python, TypeScript, and Java.
@@ -15,6 +15,7 @@ description: >
 1. Load the software-engineering skill.
 2. Identify each mandated principle and its applicability conditions.
 3. Inspect changed code against each applicable principle.
+   For new or changed domain and UI contracts, [check the type contract](../make-illegal-states-unrepresentable/SKILL.md#3-encode-and-check-the-contract) when the design relies on typed states, transitions or outcomes.
 4. Fix valid violations or report constraints that prevent fixing them.
 5. Use the test-writing skill to assess test adequacy.
 

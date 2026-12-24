@@ -100,7 +100,8 @@ item_names: list[str] = []
 ### Exception Handling
 
 Catch specific, named exceptions; never catch bare `except` or swallow silently.
-Log with context before re-raising; raise domain-specific exceptions that extend `Exception`.
+Preserve the cause when translating an exception.
+Use a [named return variant](../make-illegal-states-unrepresentable/SKILL.md#return-expected-rejections-as-outcomes) for expected business rejections.
 
 ```python
 try:
