@@ -36,7 +36,7 @@
       quickshell
       vicinae
 
-      evince
+      papers
       gnome-frog
       gnome-characters
       luminance

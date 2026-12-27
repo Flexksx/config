@@ -242,6 +242,7 @@
     "java": true,
     "biome": true,
     "just": true,
-    "oxc": true
+    "oxc": true,
+    "blueprint":true
   }
 }
