@@ -1,0 +1,3 @@
+[credential]
+    helper = /run/current-system/sw/bin/git-credential-manager
+    credentialStore = secretservice
