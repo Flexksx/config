@@ -4,7 +4,12 @@
     lib,
     pkgs,
     ...
-  }: {
+  }: let
+    i2cModule = {
+      amd = "i2c-piix4";
+      intel = "i2c-i801";
+    };
+  in {
     options.rgb.motherboard = lib.mkOption {
       type = lib.types.nullOr (lib.types.enum ["amd" "intel"]);
       default = null;
@@ -21,11 +26,9 @@
         ];
       }
       (lib.mkIf (config.rgb.motherboard != null) {
-        services.hardware.openrgb = {
-          package = pkgs.openrgb-with-all-plugins;
-          enable = true;
-          motherboard = config.rgb.motherboard;
-        };
+        environment.systemPackages = [pkgs.openrgb-with-all-plugins];
+
+        boot.kernelModules = ["i2c-dev" i2cModule.${config.rgb.motherboard}];
 
         services.udev.packages = [
           (pkgs.runCommand "openrgb-udev-rules" {} ''
@@ -34,6 +37,17 @@
               --replace-warn /usr/bin/env ${pkgs.coreutils}/bin/env
           '')
         ];
+
+        systemd.user.services.openrgb = {
+          description = "OpenRGB";
+          wantedBy = ["graphical-session.target"];
+          partOf = ["graphical-session.target"];
+          after = ["graphical-session.target"];
+          serviceConfig = {
+            ExecStart = "${lib.getExe pkgs.openrgb-with-all-plugins} --startminimized";
+            Restart = "on-failure";
+          };
+        };
       })
     ];
   };

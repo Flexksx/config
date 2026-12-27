@@ -7,7 +7,7 @@ hl.window_rule({
 	workspace = comms .. " silent",
 })
 
-hl.bind("SUPER + bracketright", hl.dsp.focus({ workspace = comms }))
+hl.bind("SUPER + bracketright", hl.dsp.focus({ workspace = comms, on_current_monitor = true }))
 hl.bind("SUPER + SHIFT + bracketright", hl.dsp.window.move({ workspace = comms, follow = false }))
 
 hl.on("hyprland.start", function()
@@ -17,7 +17,7 @@ end)
 hl.workspace_rule({ workspace = music, persistent = true, default_name = "\u{f001} Music" })
 hl.window_rule({ match = { initial_class = "^spotify$" }, workspace = music .. " silent" })
 
-hl.bind("SUPER + P", hl.dsp.focus({ workspace = music }))
+hl.bind("SUPER + P", hl.dsp.focus({ workspace = music, on_current_monitor = true }))
 hl.bind("SUPER + SHIFT + P", hl.dsp.window.move({ workspace = music, follow = false }))
 
 hl.on("hyprland.start", function()
