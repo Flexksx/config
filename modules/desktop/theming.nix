@@ -33,9 +33,7 @@
     home.packages = with pkgs; [
       # GTK tooling
       adwaita-icon-theme
-      glib
       dconf
-      gsettings-desktop-schemas
       # Qt tooling
       kdePackages.qtdeclarative
       kdePackages.qtbase

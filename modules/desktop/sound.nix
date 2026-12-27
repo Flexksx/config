@@ -22,7 +22,6 @@
 
     environment.systemPackages = with pkgs; [
       usbutils
-      pciutils
       pipewire
       pipewire.jack
     ];

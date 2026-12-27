@@ -28,7 +28,6 @@
       postman
       dbeaver-bin
       transmission_4-gtk
-      nautilus
       bitwarden-cli
       inputPackages.zen-browser.default
       awww
@@ -43,8 +42,6 @@
       pavucontrol
       icon-library
       libappindicator
-      imv
-      mpv
       mission-center
     ];
 
@@ -52,16 +49,11 @@
       upower
       ddcutil
       ddcui
-      brightnessctl
-      lm_sensors
       btop
-      glib
-      gsettings-desktop-schemas
       hunspell
     ];
 
     themingPackages = with pkgs; [
-      material-symbols
       inputPackages.mcmojave-hyprcursor.default
     ];
   in {

@@ -15,7 +15,6 @@
       ++ [
         ({pkgs, ...}: {
           environment.systemPackages = with pkgs; [
-            pipewire
             mixxx
             qpwgraph
           ];

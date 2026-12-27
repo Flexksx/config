@@ -43,13 +43,9 @@ in {
       grim
       grimblast
       slurp
-      killall
       wl-clipboard
       yt-dlp
       socat
-      pass
-      libnotify
-      pciutils
       ripgrep
       fd
       appimage-run
