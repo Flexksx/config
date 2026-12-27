@@ -24,11 +24,10 @@
 
       google-chrome
       obsidian
-      libreoffice-qt
       onlyoffice-desktopeditors
       postman
       dbeaver-bin
-      fragments
+      transmission_4-gtk
       nautilus
       bitwarden-cli
       inputPackages.zen-browser.default
