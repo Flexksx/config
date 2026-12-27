@@ -11,7 +11,6 @@
       git-credential-manager
       gnome-disk-utility
       openjdk17
-      platformio
       udiskie
       git
       gnumake
