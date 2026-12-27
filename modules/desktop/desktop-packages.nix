@@ -40,7 +40,6 @@
       gnome-frog
       gnome-characters
       luminance
-      waypaper
       nwg-displays
       pavucontrol
       icon-library
