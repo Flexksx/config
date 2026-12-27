@@ -20,6 +20,8 @@
       description = "Path to the Spring Boot language server JAR.";
     };
 
+    config.home.packages = [pkgs.openjdk17];
+
     config.programs.vscode.profiles.default.extensions = [springBootExt];
   };
 }

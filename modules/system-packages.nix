@@ -10,7 +10,6 @@
       polkit_gnome
       git-credential-manager
       gnome-disk-utility
-      openjdk17
       udiskie
       git
       gnumake

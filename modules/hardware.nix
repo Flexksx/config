@@ -44,7 +44,7 @@
 
     hardware = {
       i2c.enable = true;
-      enableAllFirmware = true;
+      enableRedistributableFirmware = true;
     };
 
     networking.useDHCP = lib.mkDefault true;
