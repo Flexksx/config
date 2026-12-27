@@ -7,8 +7,6 @@
     "x86_64-darwin"
   ];
 
-  flake.overlays = import ../overlays {};
-
   flake.modules.nixos.nix = {
     lib,
     config,
@@ -42,16 +40,12 @@
     };
   };
 
-  flake.modules.nixos.nixpkgs = {outputs, ...}: {
-    nixpkgs = {
-      overlays = [outputs.overlays.modifications];
-      config.allowUnfree = true;
-    };
+  flake.modules.nixos.nixpkgs = {...}: {
+    nixpkgs.config.allowUnfree = true;
   };
 
-  flake.modules.homeManager.nixpkgs = {outputs, ...}: {
+  flake.modules.homeManager.nixpkgs = {...}: {
     nixpkgs = {
-      overlays = [outputs.overlays.modifications];
       config = {
         allowUnfree = true;
         permittedInsecurePackages = ["electron-39.8.10"];
