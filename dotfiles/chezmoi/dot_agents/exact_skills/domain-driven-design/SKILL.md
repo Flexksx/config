@@ -40,8 +40,8 @@ about a business event in the system.
   e.g. "if the user clicks X, it updates the `is_active = false` and sets `flag_type=2` which
   we use for suspended accounts" should be just a simple `userAccount.suspend()`.
 
-- Anemic domain models, which are an overall antipattern of DDD, because they are
-  scatterring and drawing the business logic far away from the model they relate to.
+- Anemic domain models leave business rules to callers instead of enforcing them in the domain.
+  A Python domain module can own the rules through pure functions alongside its immutable dataclasses; the rules do not need to be methods.
 
 ## Value objects
 

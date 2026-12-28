@@ -1,12 +1,11 @@
 ---
 name: python-dev
 description: >
-  Python standards: uv and ruff tooling, modules as namespaces instead of stateless classes,
-  dependencies passed as arguments, no comments, pytest conventions.
-  Use when editing `.py` files or a `pyproject.toml`, or when the user asks for a script, a
-  package, or a refactor in Python.
-  Use it even for a one-line change, because the module-versus-class choice is where Python models
-  go wrong.
+  Python standards: uv, Ruff, ty, pytest, dataclasses for domain values, and module-level
+  functions for business operations.
+  Use when editing `.py` files or a `pyproject.toml`, reviewing methods on Python dataclasses,
+  or choosing between NewType, a dataclass, a function, and a class in Python.
+  Use for Python scripts, packages, and refactors, including one-line changes.
   Do not use for design decisions that outlive the language; use `software-engineering` instead.
 ---
 
@@ -22,8 +21,6 @@ description: >
 | Testing          | `pytest`              |
 | Env isolation    | `uv venv` or `uv run` |
 
-## Core Principles
-
 ## Explicitness Over Implicit Behavior
 
 Everything must be explicit.
@@ -32,54 +29,75 @@ Dependencies are passed as arguments; data flow is visible at the call site.
 
 ## Pythonic Design
 
-Python is module-centric, not class-centric.
-Every module is already a singleton — use files as namespaces rather than wrapping stateless logic in classes.
-Use classes only when you need per-instance state (different instances are meaningfully different).
+Use modules as namespaces for business operations.
+Keep domain types, invariants, and decisions together in the domain layer so callers do not need to implement the rules themselves.
+Domain operations must be pure: take explicit inputs, avoid I/O and ambient state, and return new values instead of mutating the domain model.
+
+### Choose the construct by its role
+
+1. **Static distinction:** Use `NewType` when callers could swap distinct concepts backed by the same primitive.
+   It does not wrap or validate the value at runtime.
+2. **Domain value or snapshot:** Use a dataclass for named fields or construction invariants.
+   Prefer `frozen=True, slots=True` for new domain dataclasses.
+   Check construction invariants in `__post_init__` and use immutable field values, such as tuples instead of lists.
+   Freezing prevents field reassignment, not mutation of nested objects; slots control attribute storage, not validity.
+3. **Collection behavior:** Use a built-in collection unless the domain needs a distinct interface or invariant.
+   Add only the protocol methods the wrapper actually supports, such as `__iter__` for iteration or `__contains__` for membership.
+4. **Dependency or resource:** Use `Callable` for a single operation with a simple signature and `Protocol` for a richer contract.
+   Use a concrete class when the implementation owns per-instance configuration, mutable state, or a resource lifecycle.
+5. **Business operation:** Use a module-level function even if the operation only takes one dataclass instance and returns another.
+   Do not put general-purpose business operations on dataclasses as instance, class, or static methods.
+   Construction hooks and methods implementing the type's Python protocols belong on the type.
+
+### Brand example
+
+The brand dataclass enforces a nonblank name.
+The domain module decides whether another brand already uses the proposed name and returns a named rejection if it does.
+The caller supplies the other names and persists the accepted result; neither the dataclass nor the domain function loads or saves anything.
+
+```python
+from dataclasses import dataclass, replace
+from typing import NewType
+
+BrandId = NewType("BrandId", str)
+
+
+@dataclass(frozen=True, slots=True)
+class Brand:
+    brand_id: BrandId
+    name: str
+
+    def __post_init__(self) -> None:
+        if not self.name.strip():
+            raise ValueError("Brand name must not be blank")
+
+
+@dataclass(frozen=True, slots=True)
+class BrandNameTaken:
+    name: str
+
+
+# Avoid: brand.rename(name) or BrandService().rename(brand, name).
+# Prefer: expose rename as a function in the brands domain module.
+def rename(
+    brand: Brand, name: str, *, other_brand_names: frozenset[str]
+) -> Brand | BrandNameTaken:
+    renamed_brand = replace(brand, name=name)
+    if renamed_brand.name in other_brand_names:
+        return BrandNameTaken(name=renamed_brand.name)
+    return renamed_brand
+```
+
+If the name must remain unique under concurrent writes, enforce uniqueness when saving too.
 
 ## Self-Documenting Code
 
 Code is self-explanatory through naming, types, and structure.
-Comments are not allowed — if something needs a comment, rewrite it until it doesn't.
+Do not add comments to explain code.
+Rename or restructure the code instead.
 The only exceptions are module-level docstrings and pragmas (`# noqa`, `# type: ignore`) with inline explanations.
 
 ## Code Quality Rules
-
-### Module Design
-
-```python
-# Non-pythonic: BrandService class wraps stateless methods
-from brands.service import BrandService
-brand_service: BrandService = BrandService()
-brand: Brand = brand_service.get("abc")
-
-# Pythonic: module is the namespace, functions are the API
-# brands/service.py
-import brand.repository as brand_repository
-
-async def get(id: str, db: DatabaseConnection) -> Brand:
-    return await brand_repository.find_by_id(id, db)
-
-# Usage
-import brand.service as brand_service
-brand: Brand = await brand_service.get("abc", db)
-```
-
-## When to use classes
-
-Use a class only when two instances of the same type are meaningfully different due to per-instance configuration.
-If you cannot construct two meaningfully different instances, use a module instead.
-
-```python
-# Justified: each instance has distinct config that changes behavior
-gemini = LLMClient(api_key="...", provider="google")
-openai = LLMClient(api_key="...", provider="openai")
-
-github = APIClient(base_url="https://api.github.com", token="...")
-gitlab = APIClient(base_url="https://gitlab.com/api/v4", token="...")
-
-primary_db = ConnectionPool(host="primary", max_connections=20)
-replica_db = ConnectionPool(host="replica", max_connections=5)
-```
 
 ### Type Hints
 
