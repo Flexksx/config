@@ -468,11 +468,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798540645,
-        "narHash": "sha256-iLslArh099UgrPCsHSp6quGbdr3TzgjjDLTLoEo/1NU=",
+        "lastModified": 1798541205,
+        "narHash": "sha256-FJlX8ccOEZvbAqphO7/59tGJ4MUi+T8N0rvLjEfX4xs=",
         "owner": "Flexksx",
         "repo": "hyprdisplay",
-        "rev": "20ebf0db338ed34d2f3540d28c3cbc86c8612d50",
+        "rev": "2fe5ba1e56e58fbf0442c0322010d0537d325e43",
         "type": "github"
       },
       "original": {
@@ -1166,11 +1166,11 @@
     },
     "nixpkgs_7": {
       "locked": {
-        "lastModified": 1798271609,
-        "narHash": "sha256-RyqXT19cGiIB62mtaHsO+FqelbvC+LbF0q211xQyCxY=",
+        "lastModified": 1798465808,
+        "narHash": "sha256-5MIUMnEVzI7fB5zVYtp7fVQCyDzDlwexov826oEZs/E=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "08188e72276848880a783b2a36619fe3766f3173",
+        "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
         "type": "github"
       },
       "original": {
