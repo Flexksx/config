@@ -137,15 +137,63 @@ If code needs explanation, rename or restructure until it doesn't.
 
 Exceptions: module-level docstrings and pragma annotations.
 
-**Fail explicitly.**
+**Distinguish invalid calls, business outcomes, and execution failures.**
 
-- Rule out impossible calls through narrower input types when the type checker can enforce the precondition.
-- Parse external input into domain types at the boundary and reject malformed input there.
-- Return a named outcome for an expected business rejection, such as insufficient funds.
-  The operation is valid to call, but a business rule determines the result.
-- Handle infrastructure failures at the boundary that owns the effect.
-  Propagate unexpected failures with their cause unless the boundary can recover.
-  Do not use `null` to signal failure or swallow an error.
+A completed operation can give a negative answer.
+If the operation fails to reach an answer, propagate the failure instead of returning a negative answer.
+
+- **Untrusted input:** Parse raw data into domain types at the boundary.
+  If a withdrawal request supplies a negative amount, ask the client for a positive amount without invoking the withdrawal operation.
+- **Invalid call:** Require a narrower input type if it can carry the precondition.
+  If `withdraw` accepts only a `WithdrawalAmount` constructed from a positive value, callers cannot pass raw `Money` and the operation need not check positivity again.
+  Treat repeated guards for the same invariant as evidence to inspect the construction path, not as reasons to drop necessary runtime checks.
+- **Business outcome:** If the call is valid and a business rule can reject it, [return an outcome named in the domain's vocabulary](../make-illegal-states-unrepresentable/SKILL.md#return-expected-rejections-as-outcomes).
+  Withdrawing 50 from a balance of 30 returns `InsufficientFunds`, not an exception.
+- **Execution failure:** Handle infrastructure failures at the boundary responsible for the effect.
+  Propagate unexpected failures, including broken internal invariants, with their cause unless the boundary can recover.
+  If saving an approved withdrawal times out, preserve the timeout as the cause and do not report success.
+  Do not disguise them as business outcomes, signal failure with `null`, or swallow them.
+
+#### Example: Check appointment availability
+
+If the query finds no open slots, offer the waitlist.
+If the query times out, report that availability could not be checked.
+The lookup resolves to `undefined` only if the query succeeds and finds no slot.
+
+```typescript
+type AppointmentWindow = { from: Date; until: Date };
+type AppointmentSlot = { id: string; startsAt: Date };
+type FindOpenSlot = (window: AppointmentWindow) => Promise<AppointmentSlot | undefined>;
+
+type AppointmentAvailability =
+  | { kind: "slot-available"; slot: AppointmentSlot }
+  | { kind: "no-slots-available" };
+
+// Avoid: use a rejected promise for both an empty result and a timeout.
+async function checkAvailabilityOrThrow(
+  window: AppointmentWindow,
+  findOpenSlot: FindOpenSlot,
+): Promise<AppointmentSlot> {
+  const slot = await findOpenSlot(window);
+  if (slot === undefined) {
+    throw new Error("No appointment slots available");
+  }
+  return slot;
+}
+
+// Prefer: return the query's answer and let query failures propagate.
+async function checkAvailability(
+  window: AppointmentWindow,
+  findOpenSlot: FindOpenSlot,
+): Promise<AppointmentAvailability> {
+  const slot = await findOpenSlot(window);
+  return slot === undefined
+    ? { kind: "no-slots-available" }
+    : { kind: "slot-available", slot };
+}
+```
+
+See the [withdrawal example](../make-illegal-states-unrepresentable/SKILL.md#example-withdraw-from-a-balance) for a business rule and an exhaustive caller.
 
 ### Inheritance
 
@@ -323,23 +371,15 @@ support  -> cancel order -> order checks its status
 
 Represent a domain concept by its value, not an identity, and keep it immutable.
 Enforce its rules when creating it so consumers can rely on those rules without repeating validation.
+If a caller supplies untrusted values, use a fallible parser or factory.
+Keep feedback about invalid fields at the input boundary, separate from the domain operation's outcomes.
+Do not expose a construction path that bypasses the check.
 
-```python
-from dataclasses import dataclass
-from datetime import date
+```text
+# Avoid: every operation takes two dates and checks their order.
+reserve_room(start, end)
 
-# Avoid: callers must check the same range everywhere.
-def reserve_room(start: date, end: date) -> None:
-    if start >= end:
-        raise ValueError("Start must precede end")
-
-# Prefer: construction enforces the rule once for every consumer.
-@dataclass(frozen=True)
-class DateRange:
-    start: date
-    end: date
-
-    def __post_init__(self) -> None:
-        if self.start >= self.end:
-            raise ValueError("Start must precede end")
+# Prefer: creation checks the order and the operation takes only a valid range.
+parse_date_range(start, end) -> DateRange or field feedback
+reserve_room(date_range: DateRange)
 ```

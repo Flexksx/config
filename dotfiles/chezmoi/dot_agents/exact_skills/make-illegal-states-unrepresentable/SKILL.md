@@ -97,6 +97,9 @@ Confirm each finding against actual callers and rules before replacing the repre
 When a guard checks a precondition already known to the caller, narrow the signature if the type can carry that fact.
 Parse untrusted inputs once at the entry point that accepts them, including requests, messages and stored records.
 Return a type that carries the guarantee, not a boolean that leaves the caller holding raw input.
+If the caller handles bad input as an expected case, return either the parsed value or feedback about the input.
+Do not turn parser feedback into a domain outcome.
+Keep the creation check in the parser or value object's construction path, and do not repeat it in operations that already accept the valid type.
 Do not use a cast or a brand to claim an invariant before checking it.
 Keep runtime checks for facts the type cannot prove, such as the current balance or stock availability at commit time.
 
@@ -113,11 +116,71 @@ Keep primitives for values with no relevant domain distinction.
 
 Distinguish an impossible call from a valid call with a negative business outcome.
 Only a pending request can be approved, so approval takes the pending variant.
-Withdrawing a valid amount is a valid call, even when the balance is too low.
-Return either `WithdrawalSucceeded` with the updated balance or `InsufficientFunds` with the available and requested amounts.
-Do not throw for this branch or encode it as a success flag alongside optional fields.
-Leave transport responses and infrastructure failures to the caller at the boundary.
-Do not introduce a result abstraction for an operation with one outcome.
+Withdrawing a valid amount is a valid call, even when the balance is too low to cover it.
+The withdrawal still needs a runtime check because eligibility depends on the amount and the current balance.
+
+Name each alternative using the domain's existing vocabulary.
+Describe the business fact or state the caller acts on, not a validation check or an exception renamed as a return value.
+Give each alternative only the data its callers need.
+
+- A withdrawal can return an updated `Balance` or `InsufficientFunds` with the available and requested amounts.
+- A lookup can return `UserFound` or `UserNotFound` once the query completes.
+  A database timeout means the lookup could not answer, not that the user is absent.
+  See [the appointment availability example](../software-engineering/SKILL.md#example-check-appointment-availability) for the distinction in TypeScript.
+- Use `FailedWithdrawal` if the business tracks it as a distinct outcome of an initiated withdrawal.
+  Do not use it as a catch-all for unrelated business outcomes or system failures.
+
+Use a closed return type and make callers [handle its variants exhaustively](#check-every-case-of-a-closed-type).
+Do not throw `InsufficientFundsException`, return a generic `DomainError`, or encode the cases as a success flag alongside optional fields.
+The boundary translates outcomes into responses and handles execution failures separately.
+Return the success value directly if there is no expected alternative.
+
+#### Example: Withdraw from a balance
+
+In Java 21, the operation takes an already parsed `WithdrawalAmount` and returns a closed set of outcomes.
+The shell saves the updated balance before it reports success.
+
+```java
+sealed interface WithdrawalOutcome permits WithdrawalApproved, InsufficientFunds {}
+
+record WithdrawalApproved(Balance updatedBalance) implements WithdrawalOutcome {}
+record InsufficientFunds(Money available, WithdrawalAmount requested) implements WithdrawalOutcome {}
+
+class Withdrawals {
+    // Avoid: expected business outcome escapes the return type.
+    static Balance withdrawOrThrow(Balance balance, WithdrawalAmount amount)
+            throws InsufficientFundsException {
+        if (!balance.covers(amount)) {
+            throw new InsufficientFundsException();
+        }
+        return balance.debit(amount);
+    }
+
+    // Prefer: the signature exposes both business outcomes.
+    static WithdrawalOutcome withdraw(Balance balance, WithdrawalAmount amount) {
+        if (!balance.covers(amount)) {
+            return new InsufficientFunds(balance.available(), amount);
+        }
+        return new WithdrawalApproved(balance.debit(amount));
+    }
+}
+
+class WithdrawalHandler {
+    static WithdrawalResponse handle(WithdrawalOutcome outcome, BalanceRepository balances) {
+        return switch (outcome) {
+            case WithdrawalApproved approval -> {
+                balances.save(approval.updatedBalance());
+                yield WithdrawalResponse.confirmed(approval.updatedBalance());
+            }
+            case InsufficientFunds rejection ->
+                WithdrawalResponse.insufficientFunds(rejection.available(), rejection.requested());
+        };
+    }
+}
+```
+
+A failed save propagates as an execution failure rather than returning `InsufficientFunds`.
+Adding another outcome makes the switch fail to compile until the caller handles it.
 
 ### Check every case of a closed type
 
