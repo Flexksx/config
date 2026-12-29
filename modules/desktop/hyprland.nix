@@ -53,7 +53,18 @@ in {
     };
   };
 
-  flake.modules.homeManager.hyprland = {pkgs, ...}: {
+  flake.modules.homeManager.hyprland = {
+    inputs,
+    pkgs,
+    ...
+  }: {
+    imports = [inputs.hyprdisplay.homeManagerModules.default];
+
+    services.hyprdisplays = {
+      enable = true;
+      gui.enable = true;
+    };
+
     home.packages = with pkgs; [
       satty
       hyprshot

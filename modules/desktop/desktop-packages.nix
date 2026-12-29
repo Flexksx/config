@@ -38,7 +38,6 @@
       gnome-frog
       gnome-characters
       luminance
-      nwg-displays
       pavucontrol
       icon-library
       libappindicator

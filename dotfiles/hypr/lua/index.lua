@@ -12,8 +12,6 @@ dofile(d .. "binds.lua")
 dofile(d .. "binds_noctalia.lua")
 dofile(d .. "workspaces.lua")
 
-dofile(d .. "monitors.lua")
-
 local f = io.open("/etc/hostname", "r")
 local hostname = f and f:read("*l") or ""
 if f then

@@ -1,6 +1,17 @@
 local comms = "11"
 local music = "12"
 
+local home_workspace_outputs = {
+	{ output = "desc:AOC Q27G2SG4 XFXPAHA011559", workspaces = { "1", "2", "3" } },
+	{ output = "desc:Dell Inc. DELL G2724D GXJB4V3", workspaces = { "4", "5" } },
+}
+
+for _, assignment in ipairs(home_workspace_outputs) do
+	for index, workspace in ipairs(assignment.workspaces) do
+		hl.workspace_rule({ workspace = workspace, monitor = assignment.output, default = index == 1 })
+	end
+end
+
 hl.workspace_rule({ workspace = comms, persistent = true, default_name = "\u{f075} Comms" })
 hl.window_rule({
 	match = { initial_class = "^(org\\.telegram\\.desktop|discord)$" },
