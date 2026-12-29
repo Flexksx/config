@@ -468,11 +468,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798539118,
-        "narHash": "sha256-O6464OQzxkqNBFT7ldY+xRC9ZmXpyM1dyjMrCiPi180=",
+        "lastModified": 1798539531,
+        "narHash": "sha256-jBvDheQX+Gl1gM3yPatJvTE87QwFmL7r0/IrLNZd3ms=",
         "owner": "Flexksx",
         "repo": "hyprdisplay",
-        "rev": "9267870e9218eade4f3342a5bb5d5b72229cd44c",
+        "rev": "ec75a8290d96403d547051a186eec9504de1ef78",
         "type": "github"
       },
       "original": {

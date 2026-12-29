@@ -97,14 +97,18 @@ These are instructions that help you orient in how to achieve tasks.
 
 ## Skills
 
-Proactively use skills within your work!
-To avoid bloating your context upfront, Cristian has created
-and curated a collection of skills that are available to you.
+The skill catalog names each skill and when it applies.
 
-Especially when working with code, it is 100% guaranteed that you have to
-invoke the software-engineering, the code-quality and the language-specific skills.
+Load a skill before you start the task it covers.
+Follow the skill's instructions instead of your defaults for that task.
 
-So always do that WITHOUT hesitation!
+If the user names a skill, use it.
+Do not carry a skill into an unrelated later task.
+If a skill is already loaded for the current task, follow it instead of reloading it.
+Read a skill yourself. Do not delegate reading or summarizing it to a subagent.
+
+Before writing code, load software-engineering, code-quality, and the
+language skill for the files you change.
 
 ## Coding
 
