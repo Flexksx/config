@@ -35,7 +35,7 @@ return {
 	secondary_fixed = "rgba({{colors.secondary_fixed.default.hex_stripped}}ff)",
 	secondary_fixed_dim = "rgba({{colors.secondary_fixed_dim.default.hex_stripped}}ff)",
 	shadow = "rgba({{colors.shadow.default.hex_stripped}}ff)",
-	shadow_color = "rgba({{colors.shadow.default.hex_stripped}}55)",
+	shadow_color = "rgba({{colors.shadow.default.hex_stripped}}85)",
 	surface = "rgba({{colors.surface.default.hex_stripped}}ff)",
 	surface_bright = "rgba({{colors.surface_bright.default.hex_stripped}}ff)",
 	surface_container = "rgba({{colors.surface_container.default.hex_stripped}}ff)",
@@ -53,6 +53,7 @@ return {
 
 	col_active_border = "rgba({{colors.tertiary.default.hex_stripped}}aa)",
 	col_inactive_border = "rgba({{colors.primary.default.hex_stripped}}66)",
-	window_border_active = "rgba({{colors.on_surface.default.hex_stripped}}38)",
+	window_border_active_top = "rgba({{colors.on_surface.default.hex_stripped}}59)",
+	window_border_active_bottom = "rgba({{colors.on_surface.default.hex_stripped}}1f)",
 	window_border_inactive = "rgba({{colors.on_surface.default.hex_stripped}}18)",
 }

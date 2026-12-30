@@ -11,7 +11,10 @@ hl.config({
 		gaps_out = 12,
 		border_size = 1,
 		col = {
-			active_border = colors.window_border_active,
+			active_border = {
+				colors = { colors.window_border_active_top, colors.window_border_active_bottom },
+				angle = 90,
+			},
 			inactive_border = colors.window_border_inactive,
 		},
 		resize_on_border = true,
@@ -19,12 +22,13 @@ hl.config({
 		allow_tearing = false,
 	},
 	decoration = {
-		rounding = 10,
+		rounding = 16,
+		rounding_power = 4,
 		shadow = {
 			enabled = true,
-			range = 28,
+			range = 50,
 			render_power = 2,
-			offset = "0 4",
+			offset = "0 18",
 			color = colors.shadow_color,
 			color_inactive = "rgba(00000028)",
 		},
