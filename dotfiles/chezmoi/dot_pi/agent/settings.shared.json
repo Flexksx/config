@@ -28,11 +28,11 @@
     "npm:@aliou/pi-processes",
     "npm:pi-ask-user",
     "npm:pi-notify",
+    "npm:pi-codeblocks",
     "npm:@fradser/pi-btw",
     "npm:@twkrash/pi-session-inspector",
     "npm:@flexksx/pi-header",
     "npm:@flexksx/pi-skills-inline",
-    "npm:@flexksx/pi-subagents",
-    "pi-codeblocks"
+    "npm:@flexksx/pi-subagents"
   ]
 }
