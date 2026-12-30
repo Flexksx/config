@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+
 from __future__ import annotations
 
 import json
@@ -47,7 +49,9 @@ def merge_settings(
 ) -> dict[str, object]:
     unknown_shared_keys: set[str] = set(shared_settings) - SHARED_SETTING_KEYS
     if unknown_shared_keys:
-        raise ValueError(f"Shared settings have unowned keys: {sorted(unknown_shared_keys)}")
+        raise ValueError(
+            f"Shared settings have unowned keys: {sorted(unknown_shared_keys)}"
+        )
 
     known_setting_keys: frozenset[str] = SHARED_SETTING_KEYS | LOCAL_SETTING_KEYS
     unknown_local_keys: set[str] = set(local_settings) - known_setting_keys
@@ -56,7 +60,11 @@ def merge_settings(
 
     merged_settings: dict[str, object] = {
         **shared_settings,
-        **{key: value for key, value in local_settings.items() if key in LOCAL_SETTING_KEYS},
+        **{
+            key: value
+            for key, value in local_settings.items()
+            if key in LOCAL_SETTING_KEYS
+        },
     }
     if MODEL_THINKING_LEVELS_KEY in shared_settings:
         shared_levels: object = shared_settings[MODEL_THINKING_LEVELS_KEY]
