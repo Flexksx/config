@@ -36,7 +36,7 @@
           lcdfilter = "none";
         };
         defaultFonts = {
-          sansSerif = ["SF Pro Text" "SF Pro Display" "Inter" "IBM Plex Sans" "Noto Sans"];
+          sansSerif = ["IBM Plex Sans" "SF Pro Text" "SF Pro Display" "Inter" "Noto Sans"];
           serif = ["Source Serif Pro" "Liberation Serif" "Noto Serif"];
           monospace = ["JetBrainsMono Nerd Font Mono" "SF Mono" "IBM Plex Mono"];
           emoji = ["Noto Color Emoji"];

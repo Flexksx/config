@@ -48,6 +48,6 @@ hl.config({
 		},
 	},
 	misc = {
-		font_family = "Inter",
+		font_family = "SF Pro Text",
 	},
 })
