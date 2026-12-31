@@ -14,7 +14,7 @@
       "enabled": false
    },
    "global_shortcuts": {
-      "toggle": "alt+SPACE"
+      "toggle": "super+space"
    },
    "font": {
       "normal": {

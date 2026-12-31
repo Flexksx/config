@@ -1,59 +1,59 @@
-local expressive = {
-	fast_spatial = { name = "expressive_fast_spatial", duration = 3.5, points = { { 0.42, 1.67 }, { 0.21, 0.90 } } },
-	default_spatial = { name = "expressive_default_spatial", duration = 5, points = { { 0.38, 1.21 }, { 0.22, 1.00 } } },
-	slow_spatial = { name = "expressive_slow_spatial", duration = 6.5, points = { { 0.39, 1.29 }, { 0.35, 0.98 } } },
+local spring_response = 0.19
+local spring_damping_fraction = 1.0
+
+local function swiftui_spring(name, response, damping_fraction)
+	local frequency = 2 * math.pi / response
+	return {
+		name = name,
+		mass = 1,
+		stiffness = frequency * frequency,
+		damping = 2 * damping_fraction * frequency,
+	}
+end
+
+local spring = swiftui_spring("spring_default", spring_response, spring_damping_fraction)
+
+local effects = {
 	fast_effects = { name = "expressive_fast_effects", duration = 1.5, points = { { 0.31, 0.94 }, { 0.34, 1.00 } } },
 	default_effects = { name = "expressive_default_effects", duration = 2, points = { { 0.34, 0.80 }, { 0.34, 1.00 } } },
 	slow_effects = { name = "expressive_slow_effects", duration = 3, points = { { 0.34, 0.88 }, { 0.34, 1.00 } } },
 }
 
-local standard = {
-	fast_spatial = { name = "standard_fast_spatial", duration = 3.5, points = { { 0.27, 1.06 }, { 0.18, 1.00 } } },
-	default_spatial = { name = "standard_default_spatial", duration = 5, points = { { 0.27, 1.06 }, { 0.18, 1.00 } } },
-	slow_spatial = { name = "standard_slow_spatial", duration = 7.5, points = { { 0.27, 1.06 }, { 0.18, 1.00 } } },
-	fast_effects = { name = "standard_fast_effects", duration = 1.5, points = { { 0.31, 0.94 }, { 0.34, 1.00 } } },
-	default_effects = { name = "standard_default_effects", duration = 2, points = { { 0.34, 0.80 }, { 0.34, 1.00 } } },
-	slow_effects = { name = "standard_slow_effects", duration = 3, points = { { 0.34, 0.88 }, { 0.34, 1.00 } } },
-}
+hl.curve(spring.name, { type = "spring", mass = spring.mass, stiffness = spring.stiffness, damping = spring.damping })
 
-local function register_bezier_family(family)
-	for _, curve in pairs(family) do
-		hl.curve(curve.name, { type = "bezier", points = curve.points })
-	end
+for _, curve in pairs(effects) do
+	hl.curve(curve.name, { type = "bezier", points = curve.points })
 end
-
-register_bezier_family(expressive)
-register_bezier_family(standard)
 
 hl.config({ animations = { enabled = true } })
 
 hl.animation({
 	leaf = "windows",
 	enabled = true,
-	speed = expressive.default_effects.duration,
-	bezier = expressive.default_effects.name,
+	speed = effects.default_effects.duration,
+	spring = spring.name,
 	style = "popin 60%",
 })
 
 hl.animation({
 	leaf = "border",
 	enabled = true,
-	speed = expressive.slow_effects.duration,
-	bezier = expressive.slow_effects.name,
+	speed = effects.slow_effects.duration,
+	bezier = effects.slow_effects.name,
 })
 
 hl.animation({
 	leaf = "fade",
 	enabled = true,
-	speed = expressive.fast_effects.duration,
-	bezier = expressive.fast_effects.name,
+	speed = effects.fast_effects.duration,
+	bezier = effects.fast_effects.name,
 })
 
 hl.animation({
 	leaf = "layers",
 	enabled = true,
-	speed = expressive.default_effects.duration,
-	bezier = expressive.default_effects.name,
+	speed = effects.default_effects.duration,
+	spring = spring.name,
 	style = "popin 40%",
 })
 
@@ -76,8 +76,8 @@ local function apply_workspace_slide_axis(monitor)
 	hl.animation({
 		leaf = "workspaces",
 		enabled = true,
-		speed = expressive.default_effects.duration,
-		bezier = expressive.default_effects.name,
+		speed = effects.default_effects.duration,
+		spring = spring.name,
 		style = style,
 	})
 end
