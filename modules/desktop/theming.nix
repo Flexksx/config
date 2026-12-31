@@ -5,6 +5,7 @@
     dconf.settings."org/gnome/desktop/interface" = {
       gtk-theme = "Adwaita";
       icon-theme = "Adwaita";
+      font-name = "IBM Plex Sans 11";
     };
 
     # Qt
