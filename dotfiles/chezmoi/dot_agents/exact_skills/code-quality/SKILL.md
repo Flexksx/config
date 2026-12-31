@@ -44,6 +44,10 @@ A structural match identifies a review candidate, not proof of a problem.
 Keep a layer if it serves a meaningful boundary or a required interface, and name it for that role.
 Otherwise, call the underlying operation directly, use functions or modules, or split the behaviors into separate operations.
 
+Before removing a forwarding function, compare its accepted inputs with the callee's.
+If the wrapper carries a business precondition and the callee owns that rule, narrow the callee before removing the wrapper.
+Do not unwrap or cast away the narrower type to make the direct call compile.
+
 ## Project lint and type-check defaults
 
 These reference configs capture Cristian's preferred rules and settings for Ruff, ty and Biome.

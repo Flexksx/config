@@ -20,6 +20,11 @@ to facilitate the understanding of the developers of the business process.
 To establish ubiquitous language, extract the words from the users/stakeholders
 about a business event in the system.
 
+Before naming a domain type, state the distinguishing business rule and take the name from that rule.
+For example, today's activities can return to planned, but past activities cannot.
+Name those cases Today's Activity and Past Activity rather than naming them after an edit capability.
+Keep generic names for private implementation machinery.
+
 **Common pitfalls:**
 
 - Naming a class/method after the technical capability or the UI interaction happening.

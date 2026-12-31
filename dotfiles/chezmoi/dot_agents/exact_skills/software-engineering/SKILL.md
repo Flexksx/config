@@ -19,6 +19,9 @@ Generic best practice is always mandatory: YAGNI, SOLID and KISS.
 1. Inspect the existing structure, conventions, and boundaries relevant to the change.
    Use code and other repository evidence to understand existing design flaws rather than assuming they exist.
    Distinguish those findings from changes needed for the task; do not require unrelated refactoring.
+   Identify the existing domain types, operations, and behaviors outside the requested change.
+   Adapt callers to those domain contracts instead of reshaping the domain for a caller.
+   If the user removes a feature, do not retain it as optional or built-in behavior unless they ask to keep it.
 2. For a feature, identify its business logic, rules and constraints, then design and model an implementation within the existing architecture.
    Use the guidance below to evaluate the design, keeping the implementation and feature scope proportionate.
    Ask for approval before introducing a deployable service or moving data ownership across service boundaries.

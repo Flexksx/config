@@ -64,6 +64,7 @@ Reuse an existing type if it already enforces the rule.
   Use variants for mutually exclusive cases.
   Put each case's required data on its variant.
   Read the construction and transition signatures, then trace callers from construction to use.
+  If a runtime check establishes eligibility, carry the narrower type into the domain transition instead of unwrapping it at the use-case boundary.
 - **Artifact:** Record the types and signatures.
   For each rule, cite a call site or a compiler check as evidence.
   For each runtime check, record the fact to verify and the code responsible.
@@ -71,6 +72,7 @@ Reuse an existing type if it already enforces the rule.
   Callers handle closed variants exhaustively without repeating the modeled checks.
   Run the project's type checker or compiler on affected callers.
   For a new static guarantee, verify a representative forbidden call or omitted case fails the check, without leaving broken code in the project.
+  When a use case delegates to a domain transition, verify a forbidden input fails at both entry points.
   Runtime checks stay with the boundary or domain operation that has the facts to enforce them.
 
 The [table selection example](#model-table-row-selection) traces a rule from callers to the contract.
