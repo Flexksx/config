@@ -75,9 +75,13 @@ settings_show_advanced = false
 time_format = "{:%H:%M}"
 
 [shell.panel]
+clipboard_placement = "attached"
+control_center_placement = "attached"
+launcher_placement = "attached"
+polkit_placement = "attached"
+session_placement = "attached"
 transparency_mode = "glass"
-control_center_placement = "floating"
-control_center_position = "center"
+wallpaper_placement = "attached"
 
 [system.monitor]
 cpu_poll_seconds = 2.0
