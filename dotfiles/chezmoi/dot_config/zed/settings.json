@@ -1,4 +1,5 @@
 {
+  "agent_ui_font_size": 14.0,
   "show_whitespaces": "selection",
   "format_on_save": "modifications",
   "vim": {
