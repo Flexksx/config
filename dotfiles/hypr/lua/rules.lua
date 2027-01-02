@@ -34,7 +34,7 @@ apply_rules(window_rules, hl.window_rule)
 hl.layer_rule({
 	name = "noctalia",
 	match = {
-		namespace = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd)$",
+		namespace = "^noctalia-(bar-.+|notification|dock|panel|attached-panel|osd|window-switcher)$",
 	},
 	no_anim = true,
 	ignore_alpha = 0.5,

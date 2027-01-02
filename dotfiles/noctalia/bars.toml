@@ -12,6 +12,7 @@ radius_top_right = 32
 radius_bottom_left = 32
 radius_bottom_right = 32
 
+background_opacity = 0.72
 compositor_blur = true
 
 # Widgets
